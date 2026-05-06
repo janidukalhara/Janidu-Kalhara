@@ -1,0 +1,675 @@
+'use client';
+import dynamic from 'next/dynamic';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
+import {
+  Github, Linkedin, Mail, Phone, MapPin, ArrowDown, ExternalLink,
+  Code2, Database, Brain, Server, Sparkles, Send, ArrowUpRight,
+  Layers, Cpu, Globe, GitBranch, Zap, Box,
+} from 'lucide-react';
+
+const Hero3D = dynamic(() => import('@/components/Hero3D'), { ssr: false });
+const ProjectCube = dynamic(() => import('@/components/ProjectCube'), { ssr: false });
+const CustomCursor = dynamic(() => import('@/components/CustomCursor'), { ssr: false });
+const ScrollProgress = dynamic(() => import('@/components/ScrollProgress'), { ssr: false });
+const PageLoader = dynamic(() => import('@/components/PageLoader'), { ssr: false });
+
+// ---------- NAV ----------
+const NAV = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: '3D' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const Navbar = () => {
+  const [active, setActive] = useState('home');
+  useEffect(() => {
+    const onScroll = () => {
+      const sections = NAV.map((n) => document.getElementById(n.id));
+      const y = window.scrollY + window.innerHeight / 3;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        if (sections[i] && sections[i].offsetTop <= y) {
+          setActive(NAV[i].id);
+          break;
+        }
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <motion.nav
+      initial={{ y: -50, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, delay: 0.3 }}
+      className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 glass-strong rounded-full px-2 py-2"
+    >
+      <ul className="flex items-center gap-1 text-xs md:text-sm">
+        <li className="px-3 md:px-4 font-bold tracking-tight text-cyan-400 hidden sm:block">JK.</li>
+        {NAV.map((n) => (
+          <li key={n.id}>
+            <a
+              href={`#${n.id}`}
+              data-hover
+              className={`relative px-3 md:px-4 py-2 rounded-full transition-all ${
+                active === n.id
+                  ? 'text-cyan-400'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              {active === n.id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-cyan-400/10 border border-cyan-400/30"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{n.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </motion.nav>
+  );
+};
+
+// ---------- HERO ----------
+const Hero = () => {
+  return (
+    <section id="home" className="relative h-screen w-full overflow-hidden">
+      <div className="absolute inset-0 z-0">
+        <Hero3D />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0a0a0a] pointer-events-none z-10" />
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 1.0, ease: [0.22, 1, 0.36, 1] }}
+          className="glass rounded-full px-4 py-1.5 text-xs uppercase tracking-[0.3em] text-cyan-400/90 mb-6 pointer-events-auto"
+        >
+          <Sparkles className="inline w-3 h-3 mr-2 -mt-0.5" />
+          Available for opportunities
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.95] mb-4"
+        >
+          <span className="block text-white/90">Hi, I'm</span>
+          <span className="block gradient-text glow-text">JANIDU</span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.6 }}
+          className="text-base md:text-xl text-white/70 max-w-2xl mb-2 font-light"
+        >
+          <span className="text-cyan-400 font-medium">Full-Stack Developer</span>
+          <span className="mx-3 text-white/30">|</span>
+          <span className="text-purple-400 font-medium">AI Engineer</span>
+        </motion.p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.9 }}
+          className="text-sm md:text-base text-white/40 max-w-xl mb-10"
+        >
+          Crafting immersive web experiences with MERN, AI, and 3D.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 2.1 }}
+          className="flex gap-3 pointer-events-auto"
+        >
+          <a
+            href="#projects"
+            data-hover
+            className="group relative px-6 py-3 rounded-full bg-cyan-400 text-black font-semibold text-sm overflow-hidden transition-all hover:scale-105"
+            style={{ boxShadow: '0 0 30px rgba(0,245,255,0.5)' }}
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              View Projects <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
+          </a>
+          <a
+            href="#contact"
+            data-hover
+            className="px-6 py-3 rounded-full glass border border-white/15 text-white text-sm font-semibold hover:border-cyan-400/50 transition-all"
+          >
+            Contact Me
+          </a>
+        </motion.div>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.5, duration: 1 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white/40 text-[10px] uppercase tracking-[0.3em]"
+      >
+        <span>Scroll</span>
+        <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
+          <ArrowDown className="w-4 h-4" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+};
+
+// ---------- SECTION TITLE ----------
+const SectionTitle = ({ kicker, title, subtitle }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: '-80px' }}
+    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    className="text-center mb-14 md:mb-20"
+  >
+    <div className="text-xs uppercase tracking-[0.4em] text-cyan-400/80 mb-3 font-mono">{kicker}</div>
+    <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-4">
+      <span className="gradient-text">{title}</span>
+    </h2>
+    {subtitle && <p className="text-white/50 max-w-xl mx-auto text-sm md:text-base">{subtitle}</p>}
+  </motion.div>
+);
+
+// ---------- ABOUT ----------
+const About = () => {
+  const cardRef = useRef(null);
+  const onMove = (e) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(1200px) rotateX(${-y * 6}deg) rotateY(${x * 8}deg) translateZ(0)`;
+  };
+  const onLeave = () => {
+    if (cardRef.current) cardRef.current.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+  };
+
+  const stats = [
+    { v: '15+', l: 'Projects Delivered' },
+    { v: '5+', l: 'Tech Stacks' },
+    { v: 'AI', l: 'Specialization' },
+    { v: '24/7', l: 'Curiosity' },
+  ];
+
+  return (
+    <section id="about" className="relative py-32 px-6">
+      <div className="max-w-6xl mx-auto">
+        <SectionTitle
+          kicker="01 — About"
+          title="Building the Future, One Line at a Time"
+          subtitle="Software Engineer & B.Sc. (Hons) Computer Science candidate — obsessed with intelligent, scalable systems."
+        />
+
+        <div
+          onMouseMove={onMove}
+          onMouseLeave={onLeave}
+          className="tilt-card glass-strong rounded-3xl p-8 md:p-14 relative overflow-hidden glow-border"
+        >
+          <div className="shine-overlay" />
+          <div className="absolute -top-20 -right-20 w-60 h-60 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+
+          <div ref={cardRef} className="relative tilt-card grid md:grid-cols-5 gap-10 items-center">
+            <div className="md:col-span-3 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-mono">
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                Janidu Kalhara Perera
+              </div>
+              <h3 className="text-2xl md:text-3xl font-bold leading-tight">
+                Creative & results-driven engineer building <span className="gradient-text">intelligent web platforms</span>.
+              </h3>
+              <p className="text-white/60 leading-relaxed">
+                Specialized in the MERN stack, Laravel, and Python (FastAPI), with a focus on integrating
+                Generative AI via the Gemini API to build data-driven products. From high-fidelity Figma
+                prototypes to secure RESTful APIs and database design across MySQL, MongoDB, and PostgreSQL,
+                I deliver software that prioritizes performance, security, and a sharp UX.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {['MERN', 'Gemini AI', 'Laravel', 'FastAPI', 'Figma', 'Agile/Scrum'].map((t) => (
+                  <span key={t} className="text-xs px-3 py-1.5 rounded-full glass text-white/70 border border-white/10">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-2 grid grid-cols-2 gap-3">
+              {stats.map((s) => (
+                <div key={s.l} className="glass rounded-2xl p-5 text-center hover:border-cyan-400/40 transition-all">
+                  <div className="text-3xl font-black gradient-text mb-1">{s.v}</div>
+                  <div className="text-[10px] uppercase tracking-widest text-white/50">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ---------- SKILLS ----------
+const SKILLS = [
+  { icon: Code2, name: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'], color: 'from-cyan-400 to-blue-500' },
+  { icon: Server, name: 'Backend', items: ['Node.js', 'Express', 'Laravel', 'FastAPI'], color: 'from-purple-400 to-pink-500' },
+  { icon: Database, name: 'Databases', items: ['MongoDB', 'MySQL', 'PostgreSQL', 'Firebase'], color: 'from-green-400 to-emerald-500' },
+  { icon: Brain, name: 'AI / ML', items: ['Gemini API', 'Computer Vision', 'Prompt Eng.', 'Automation'], color: 'from-pink-400 to-rose-500' },
+  { icon: Cpu, name: 'Languages', items: ['JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'PHP'], color: 'from-orange-400 to-yellow-500' },
+  { icon: GitBranch, name: 'DevOps', items: ['Git', 'GitHub', 'GitLab', 'Postman'], color: 'from-indigo-400 to-purple-500' },
+  { icon: Layers, name: 'Design', items: ['Figma', 'UI/UX', 'Prototyping', 'Wireframing'], color: 'from-teal-400 to-cyan-500' },
+  { icon: Globe, name: 'Practices', items: ['Agile/Scrum', 'SDLC', 'REST APIs', 'SEO'], color: 'from-violet-400 to-fuchsia-500' },
+];
+
+const SkillCard = ({ s, i }) => {
+  const Icon = s.icon;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: i * 0.05 }}
+      whileHover={{ y: -8, scale: 1.02 }}
+      data-hover
+      className="group relative glass rounded-2xl p-6 hover:border-cyan-400/40 transition-all overflow-hidden"
+    >
+      <div className={`absolute -top-8 -right-8 w-32 h-32 bg-gradient-to-br ${s.color} opacity-0 group-hover:opacity-20 blur-2xl transition-opacity duration-500 rounded-full`} />
+      <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${s.color} bg-opacity-20 mb-4 relative`}>
+        <Icon className="w-6 h-6 text-white" />
+      </div>
+      <div className="text-lg font-bold mb-3">{s.name}</div>
+      <div className="flex flex-wrap gap-1.5">
+        {s.items.map((it) => (
+          <span key={it} className="text-[11px] px-2 py-1 rounded-md bg-white/5 text-white/60 border border-white/10">
+            {it}
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+const Skills = () => (
+  <section id="skills" className="relative py-32 px-6">
+    <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+    <div className="max-w-6xl mx-auto relative">
+      <SectionTitle
+        kicker="02 — Skills"
+        title="Tech I Build With"
+        subtitle="A versatile toolkit covering the full stack — from pixel-perfect UI to AI-powered backends."
+      />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+        {SKILLS.map((s, i) => <SkillCard key={s.name} s={s} i={i} />)}
+      </div>
+    </div>
+  </section>
+);
+
+// ---------- PROJECTS ----------
+const PROJECTS = [
+  {
+    title: 'PharmaQuote System',
+    tag: 'MERN \u00b7 Healthcare',
+    desc: 'Comprehensive web app for prescription management & digital quotation processing. Secure MongoDB schema for sensitive medical uploads with streamlined communication.',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB'],
+    gradient: 'from-cyan-500/20 to-blue-500/20',
+    accent: '#00f5ff',
+    icon: '\ud83c\udfe5',
+  },
+  {
+    title: 'Culinary Assistant',
+    tag: 'AI \u00b7 Vision \u00b7 Meal Planner',
+    desc: 'Integrates Gemini API with React/Node backend for real-time food image analysis. Computer vision pipeline identifies ingredients & generates personalized recipes.',
+    stack: ['Gemini API', 'React', 'Node.js', 'CV'],
+    gradient: 'from-purple-500/20 to-pink-500/20',
+    accent: '#aa00ff',
+    icon: '\ud83e\udd57',
+  },
+  {
+    title: 'OEH — TREADS',
+    tag: 'Full-Stack E-Commerce',
+    desc: 'Military equipment storefront powered by Python backend logic and a dynamic React UI. Secure product management, catalog filtering & efficient state handling.',
+    stack: ['Python', 'React', 'REST API'],
+    gradient: 'from-pink-500/20 to-rose-500/20',
+    accent: '#ff00aa',
+    icon: '\ud83d\udee1\ufe0f',
+  },
+  {
+    title: 'MediLink AI SaaS',
+    tag: 'AI \u00b7 SaaS \u00b7 Healthcare',
+    desc: 'AI-powered SaaS platform connecting patients and providers with intelligent triage, secure records, and analytics-driven insights for modern care.',
+    stack: ['Next.js', 'AI', 'PostgreSQL', 'SaaS'],
+    gradient: 'from-emerald-500/20 to-teal-500/20',
+    accent: '#00ff88',
+    icon: '\ud83e\udde0',
+  },
+];
+
+const ProjectCard = ({ p, i }) => {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const c = ref.current; if (!c) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `perspective(1000px) rotateX(${-y * 8}deg) rotateY(${x * 10}deg) translateZ(0)`;
+  };
+  const onLeave = () => {
+    if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className="tilt-card group relative"
+    >
+      <div
+        ref={ref}
+        className="tilt-card relative glass-strong rounded-3xl p-7 md:p-9 overflow-hidden h-full border border-white/10 hover:border-cyan-400/40 transition-all"
+      >
+        <div className="shine-overlay" />
+        <div
+          className={`absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br ${p.gradient} blur-3xl opacity-50 group-hover:opacity-90 transition-opacity duration-700 rounded-full pointer-events-none`}
+        />
+        <div className="relative">
+          <div className="flex items-start justify-between mb-6">
+            <div className="text-5xl">{p.icon}</div>
+            <div className="flex gap-2">
+              <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                <Github className="w-4 h-4" />
+              </a>
+              <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          <div className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2" style={{ color: p.accent }}>
+            {p.tag}
+          </div>
+          <h3 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-cyan-400 transition-colors">{p.title}</h3>
+          <p className="text-white/60 text-sm leading-relaxed mb-6">{p.desc}</p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {p.stack.map((s) => (
+              <span key={s} className="text-[11px] px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-white/70 font-mono">
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const Projects = () => (
+  <section id="projects" className="relative py-32 px-6">
+    <div className="max-w-6xl mx-auto">
+      <SectionTitle
+        kicker="03 — Selected Work"
+        title="Featured Projects"
+        subtitle="Production-ready applications spanning healthcare, AI, e-commerce, and SaaS."
+      />
+      <div className="grid md:grid-cols-2 gap-6">
+        {PROJECTS.map((p, i) => <ProjectCard key={p.title} p={p} i={i} />)}
+      </div>
+    </div>
+  </section>
+);
+
+// ---------- 3D INTERACTIVE ----------
+const Interactive3D = () => (
+  <section id="experience" className="relative py-32 px-6 overflow-hidden">
+    <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
+    <div className="max-w-6xl mx-auto relative">
+      <SectionTitle
+        kicker="04 — Interactive"
+        title="Project Cube"
+        subtitle="Drag to rotate. Each face reveals a project from my portfolio in 3D space."
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="relative h-[500px] md:h-[600px] glass-strong rounded-3xl overflow-hidden glow-border"
+      >
+        <ProjectCube />
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 flex items-center gap-2 font-mono pointer-events-none">
+          <Box className="w-3 h-3" /> Drag to rotate \u00b7 Hover to slow
+        </div>
+      </motion.div>
+    </div>
+  </section>
+);
+
+// ---------- CONTACT ----------
+const Contact = () => {
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setStatus('sending');
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!r.ok) throw new Error('failed');
+      setStatus('sent');
+      setForm({ name: '', email: '', message: '' });
+      setTimeout(() => setStatus('idle'), 3500);
+    } catch {
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 3500);
+    }
+  };
+
+  const Field = ({ label, type = 'text', name, value, textarea }) => null;
+
+  return (
+    <section id="contact" className="relative py-32 px-6">
+      <div className="max-w-5xl mx-auto">
+        <SectionTitle
+          kicker="05 — Get In Touch"
+          title="Let's Build Something"
+          subtitle="Recruiters, tech leads, freelance clients — my inbox is open."
+        />
+        <div className="grid md:grid-cols-5 gap-6">
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="md:col-span-2 glass-strong rounded-3xl p-8 space-y-6 glow-border"
+          >
+            <div>
+              <div className="text-xs uppercase tracking-widest text-cyan-400 mb-2 font-mono">Direct</div>
+              <a data-hover href="mailto:janidukalhara99@gmail.com" className="flex items-center gap-3 hover:text-cyan-400 transition-colors group">
+                <span className="p-2 rounded-lg glass border border-white/10 group-hover:border-cyan-400/50"><Mail className="w-4 h-4" /></span>
+                <span className="text-sm">janidukalhara99@gmail.com</span>
+              </a>
+            </div>
+            <div>
+              <a data-hover href="tel:+94770196899" className="flex items-center gap-3 hover:text-cyan-400 transition-colors group">
+                <span className="p-2 rounded-lg glass border border-white/10 group-hover:border-cyan-400/50"><Phone className="w-4 h-4" /></span>
+                <span className="text-sm">+94 77 019 6899</span>
+              </a>
+            </div>
+            <div>
+              <div className="flex items-center gap-3 text-white/70">
+                <span className="p-2 rounded-lg glass border border-white/10"><MapPin className="w-4 h-4" /></span>
+                <span className="text-sm">Mount Lavinia, Sri Lanka</span>
+              </div>
+            </div>
+            <div className="pt-4 border-t border-white/10">
+              <div className="text-xs uppercase tracking-widest text-cyan-400 mb-3 font-mono">Social</div>
+              <div className="flex gap-2">
+                {[
+                  { Icon: Github, href: '#' },
+                  { Icon: Linkedin, href: '#' },
+                  { Icon: Mail, href: 'mailto:janidukalhara99@gmail.com' },
+                ].map(({ Icon, href }, i) => (
+                  <a key={i} data-hover href={href} className="p-3 rounded-xl glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 hover:scale-110 transition-all">
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="pt-4">
+              <div className="inline-flex items-center gap-2 text-xs text-emerald-400">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                Available for new projects
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.form
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            onSubmit={submit}
+            className="md:col-span-3 glass-strong rounded-3xl p-8 space-y-5"
+          >
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="relative group">
+                <label className="text-[10px] uppercase tracking-widest text-white/50 mb-1 block">Name</label>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  data-hover
+                  className="w-full bg-transparent border-b border-white/15 focus:border-cyan-400 outline-none py-2 text-white placeholder-white/30 transition-colors"
+                  placeholder="Jane Doe"
+                />
+              </div>
+              <div className="relative group">
+                <label className="text-[10px] uppercase tracking-widest text-white/50 mb-1 block">Email</label>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  data-hover
+                  className="w-full bg-transparent border-b border-white/15 focus:border-cyan-400 outline-none py-2 text-white placeholder-white/30 transition-colors"
+                  placeholder="jane@company.com"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-white/50 mb-1 block">Message</label>
+              <textarea
+                required
+                rows={5}
+                value={form.message}
+                onChange={(e) => setForm({ ...form, message: e.target.value })}
+                data-hover
+                className="w-full bg-transparent border-b border-white/15 focus:border-cyan-400 outline-none py-2 text-white placeholder-white/30 resize-none transition-colors"
+                placeholder="Tell me about your project..."
+              />
+            </div>
+            <button
+              type="submit"
+              data-hover
+              disabled={status === 'sending'}
+              className="group w-full md:w-auto px-7 py-3 rounded-full bg-cyan-400 text-black font-semibold text-sm hover:scale-105 transition-transform disabled:opacity-60 flex items-center gap-2"
+              style={{ boxShadow: '0 0 30px rgba(0,245,255,0.4)' }}
+            >
+              {status === 'sending' && 'Sending...'}
+              {status === 'sent' && 'Message Sent \u2713'}
+              {status === 'error' && 'Try again'}
+              {status === 'idle' && (
+                <>
+                  Send Message <Send className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </>
+              )}
+            </button>
+          </motion.form>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ---------- FOOTER ----------
+const Footer = () => (
+  <footer className="relative px-6 py-10 border-t border-white/5">
+    <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/40">
+      <div className="font-mono">\u00a9 {new Date().getFullYear()} Janidu Kalhara Perera</div>
+      <div className="flex items-center gap-2">
+        <Zap className="w-3 h-3 text-cyan-400" />
+        Crafted with Next.js, Three.js & a lot of <span className="text-cyan-400">curiosity</span>.
+      </div>
+    </div>
+  </footer>
+);
+
+// ---------- APP ----------
+const App = () => {
+  // Lenis smooth scrolling
+  useEffect(() => {
+    let lenis;
+    let rafId;
+    (async () => {
+      const Lenis = (await import('lenis')).default;
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      const raf = (time) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    })();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (lenis) lenis.destroy();
+    };
+  }, []);
+
+  return (
+    <main className="relative noise-bg">
+      <PageLoader />
+      <CustomCursor />
+      <ScrollProgress />
+      <Navbar />
+      <Hero />
+      <About />
+      <Skills />
+      <Projects />
+      <Interactive3D />
+      <Contact />
+      <Footer />
+    </main>
+  );
+};
+
+export default App;
