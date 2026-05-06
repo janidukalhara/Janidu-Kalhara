@@ -5,11 +5,12 @@ import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import {
   Github, Linkedin, Mail, Phone, MapPin, ArrowDown, ExternalLink,
   Code2, Database, Brain, Server, Sparkles, Send, ArrowUpRight,
-  Layers, Cpu, Globe, GitBranch, Zap, Box,
+  Layers, Cpu, Globe, GitBranch, Zap, Box, Download,
 } from 'lucide-react';
 
 const Hero3D = dynamic(() => import('@/components/Hero3D'), { ssr: false });
 const ProjectCube = dynamic(() => import('@/components/ProjectCube'), { ssr: false });
+const Skills3D = dynamic(() => import('@/components/Skills3D'), { ssr: false });
 const CustomCursor = dynamic(() => import('@/components/CustomCursor'), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/ScrollProgress'), { ssr: false });
 const PageLoader = dynamic(() => import('@/components/PageLoader'), { ssr: false });
@@ -147,6 +148,15 @@ const Hero = () => {
             className="px-6 py-3 rounded-full glass border border-white/15 text-white text-sm font-semibold hover:border-cyan-400/50 transition-all"
           >
             Contact Me
+          </a>
+          <a
+            href="/Janidu-Kalhara-CV.pdf"
+            download="Janidu-Kalhara-CV.pdf"
+            data-hover
+            className="group px-6 py-3 rounded-full glass border border-cyan-400/40 text-cyan-300 text-sm font-semibold hover:border-cyan-400 hover:text-cyan-200 transition-all flex items-center gap-2"
+          >
+            <Download className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+            Download CV
           </a>
         </motion.div>
       </div>
@@ -309,8 +319,27 @@ const Skills = () => (
       <SectionTitle
         kicker="02 — Skills"
         title="Tech I Build With"
-        subtitle="A versatile toolkit covering the full stack — from pixel-perfect UI to AI-powered backends."
+        subtitle="An interactive 3D constellation of my stack. Hover the shapes to energize them."
       />
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="relative h-[460px] md:h-[560px] glass-strong rounded-3xl overflow-hidden glow-border mb-10"
+      >
+        <Skills3D />
+        <div className="absolute top-5 left-5 text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 font-mono flex items-center gap-2 pointer-events-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+          Live · Interactive
+        </div>
+        <div className="absolute bottom-5 right-5 text-[10px] uppercase tracking-[0.3em] text-white/40 font-mono pointer-events-none hidden md:block">
+          Move cursor · Hover shapes
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a0a0a] to-transparent pointer-events-none" />
+      </motion.div>
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
         {SKILLS.map((s, i) => <SkillCard key={s.name} s={s} i={i} />)}
       </div>
