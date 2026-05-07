@@ -428,18 +428,20 @@ const ProjectCard = ({ p, i }) => {
     const r = c.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    c.style.transform = `perspective(1000px) rotateX(${-y * 8}deg) rotateY(${x * 10}deg) translateZ(0)`;
+    // perspective lives on the parent, so this element only rotates
+    c.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`;
   };
   const onLeave = () => {
-    if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+    if (ref.current) ref.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
   };
 
   const handleFlip = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setFlipped((v) => !v);
-    // reset tilt so flip animates from neutral
-    if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+    if (ref.current) ref.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
   };
 
   const cardBase =
@@ -453,10 +455,19 @@ const ProjectCard = ({ p, i }) => {
       transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="tilt-card group relative"
+      className="group relative"
+      style={{ perspective: '1500px' }}
     >
-      {/* Tilt wrapper (outer 3D space + mouse-driven rotateX/Y) */}
-      <div ref={ref} className="tilt-card relative" style={{ minHeight: 460 }}>
+      {/* Tilt wrapper (mouse-driven rotateX/Y) — preserves 3D for nested flipper */}
+      <div
+        ref={ref}
+        className="relative"
+        style={{
+          minHeight: 460,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.4s cubic-bezier(0.23, 1, 0.32, 1)',
+        }}
+      >
         {/* Flip wrapper (independent rotateY toggle) */}
         <div
           className="relative w-full"
