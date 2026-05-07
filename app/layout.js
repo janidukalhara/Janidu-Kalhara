@@ -1,4 +1,5 @@
 import './globals.css';
+import Providers from '@/components/Providers';
 
 export const metadata = {
   title: "Janidu Kalhara — Full-Stack Developer & AI Engineer",
@@ -13,9 +14,9 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
-      <body className="antialiased bg-[#0a0a0a] text-white selection:bg-cyan-400/30 selection:text-white">
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <body className="antialiased bg-app text-app selection:bg-cyan-400/30 transition-colors duration-500">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

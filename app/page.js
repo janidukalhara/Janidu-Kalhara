@@ -5,12 +5,13 @@ import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import {
   Github, Linkedin, Mail, Phone, MapPin, ArrowDown, ExternalLink,
   Code2, Database, Brain, Server, Sparkles, Send, ArrowUpRight,
-  Layers, Cpu, Globe, GitBranch, Zap, Box, Download,
+  Layers, Cpu, Globe, GitBranch, Zap, Box, Download, Image as ImageIcon, Undo2,
 } from 'lucide-react';
 
 const Hero3D = dynamic(() => import('@/components/Hero3D'), { ssr: false });
 const ProjectCube = dynamic(() => import('@/components/ProjectCube'), { ssr: false });
 const Skills3D = dynamic(() => import('@/components/Skills3D'), { ssr: false });
+const ThemeToggle = dynamic(() => import('@/components/ThemeToggle'), { ssr: false });
 const CustomCursor = dynamic(() => import('@/components/CustomCursor'), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/ScrollProgress'), { ssr: false });
 const PageLoader = dynamic(() => import('@/components/PageLoader'), { ssr: false });
@@ -73,6 +74,7 @@ const Navbar = () => {
             </a>
           </li>
         ))}
+        <li className="pl-1 pr-1"><ThemeToggle /></li>
       </ul>
     </motion.nav>
   );
@@ -233,8 +235,30 @@ const About = () => {
           <div className="absolute -top-20 -right-20 w-60 h-60 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div ref={cardRef} className="relative tilt-card grid md:grid-cols-5 gap-10 items-center">
-            <div className="md:col-span-3 space-y-5">
+          <div ref={cardRef} className="relative tilt-card grid md:grid-cols-12 gap-10 items-center">
+            {/* Photo */}
+            <div className="md:col-span-4 flex justify-center md:justify-start">
+              <div className="relative w-56 h-56 md:w-64 md:h-64">
+                <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-cyan-400/40 via-blue-500/30 to-purple-500/30 blur-2xl scale-110 animate-pulse-glow" />
+                <div className="absolute -inset-1 rounded-[2rem] bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-500 opacity-90" />
+                <div className="relative w-full h-full rounded-[2rem] overflow-hidden glass-strong" style={{ transform: 'translateZ(40px)' }}>
+                  <img
+                    src="/janidu.jpg"
+                    alt="Janidu Kalhara Perera"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/40 via-transparent to-transparent pointer-events-none" />
+                </div>
+                <div className="absolute -bottom-3 -right-3 glass-strong px-3 py-1.5 rounded-full text-[10px] uppercase tracking-widest text-cyan-400 font-mono border border-cyan-400/40">
+                  <span className="w-1.5 h-1.5 inline-block rounded-full bg-emerald-400 mr-2 animate-pulse" />
+                  Sri Lanka
+                </div>
+              </div>
+            </div>
+
+            {/* Text */}
+            <div className="md:col-span-8 space-y-5">
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-mono">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
                 Janidu Kalhara Perera
@@ -257,7 +281,8 @@ const About = () => {
               </div>
             </div>
 
-            <div className="md:col-span-2 grid grid-cols-2 gap-3">
+            {/* Stats */}
+            <div className="md:col-span-12 grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
               {stats.map((s) => (
                 <div key={s.l} className="glass rounded-2xl p-5 text-center hover:border-cyan-400/40 transition-all">
                   <div className="text-3xl font-black gradient-text mb-1">{s.v}</div>
@@ -357,6 +382,7 @@ const PROJECTS = [
     gradient: 'from-cyan-500/20 to-blue-500/20',
     accent: '#00f5ff',
     icon: '\ud83c\udfe5',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxtZWRpY2FsJTIwZGFzaGJvYXJkfGVufDB8fHxibGFja3wxNzc4MTY2Nzg1fDA&ixlib=rb-4.1.0&q=85',
   },
   {
     title: 'Culinary Assistant',
@@ -366,6 +392,7 @@ const PROJECTS = [
     gradient: 'from-purple-500/20 to-pink-500/20',
     accent: '#aa00ff',
     icon: '\ud83e\udd57',
+    image: 'https://images.pexels.com/photos/8804979/pexels-photo-8804979.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
   },
   {
     title: 'OEH — TREADS',
@@ -375,6 +402,7 @@ const PROJECTS = [
     gradient: 'from-pink-500/20 to-rose-500/20',
     accent: '#ff00aa',
     icon: '\ud83d\udee1\ufe0f',
+    image: 'https://images.unsplash.com/photo-1704278483976-9cca15325bc0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHx0YWN0aWNhbCUyMGdlYXJ8ZW58MHx8fGJsYWNrfDE3NzgxNjY3ODV8MA&ixlib=rb-4.1.0&q=85',
   },
   {
     title: 'MediLink AI SaaS',
@@ -384,11 +412,14 @@ const PROJECTS = [
     gradient: 'from-emerald-500/20 to-teal-500/20',
     accent: '#00ff88',
     icon: '\ud83e\udde0',
+    image: 'https://images.unsplash.com/photo-1488229297570-58520851e868?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHxoZWFsdGhjYXJlJTIwdGVjaG5vbG9neXxlbnwwfHx8YmxhY2t8MTc3ODE2Njc4NXww&ixlib=rb-4.1.0&q=85',
   },
 ];
 
 const ProjectCard = ({ p, i }) => {
   const ref = useRef(null);
+  const [flipped, setFlipped] = useState(false);
+
   const onMove = (e) => {
     const c = ref.current; if (!c) return;
     const r = c.getBoundingClientRect();
@@ -400,6 +431,9 @@ const ProjectCard = ({ p, i }) => {
     if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
   };
 
+  const cardBase =
+    'absolute inset-0 glass-strong rounded-3xl p-7 md:p-9 overflow-hidden border border-white/10 transition-colors';
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
@@ -410,39 +444,132 @@ const ProjectCard = ({ p, i }) => {
       onMouseLeave={onLeave}
       className="tilt-card group relative"
     >
-      <div
-        ref={ref}
-        className="tilt-card relative glass-strong rounded-3xl p-7 md:p-9 overflow-hidden h-full border border-white/10 hover:border-cyan-400/40 transition-all"
-      >
-        <div className="shine-overlay" />
+      {/* Tilt wrapper (outer 3D space + mouse-driven rotateX/Y) */}
+      <div ref={ref} className="tilt-card relative" style={{ minHeight: 420 }}>
+        {/* Flip wrapper (independent rotateY toggle) */}
         <div
-          className={`absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br ${p.gradient} blur-3xl opacity-50 group-hover:opacity-90 transition-opacity duration-700 rounded-full pointer-events-none`}
-        />
-        <div className="relative">
-          <div className="flex items-start justify-between mb-6">
-            <div className="text-5xl">{p.icon}</div>
-            <div className="flex gap-2">
-              <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
-                <Github className="w-4 h-4" />
-              </a>
-              <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
-                <ExternalLink className="w-4 h-4" />
-              </a>
+          className="relative w-full h-full"
+          style={{
+            minHeight: 420,
+            transformStyle: 'preserve-3d',
+            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            transition: 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          {/* FRONT FACE */}
+          <div
+            className={`${cardBase} hover:border-cyan-400/40`}
+            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+          >
+            <div className="shine-overlay" />
+            <div
+              className={`absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br ${p.gradient} blur-3xl opacity-50 group-hover:opacity-90 transition-opacity duration-700 rounded-full pointer-events-none`}
+            />
+            <div className="relative h-full flex flex-col">
+              <div className="flex items-start justify-between mb-6">
+                <div className="text-5xl">{p.icon}</div>
+                <div className="flex gap-2">
+                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                    <Github className="w-4 h-4" />
+                  </a>
+                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2" style={{ color: p.accent }}>
+                {p.tag}
+              </div>
+              <h3 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-cyan-400 transition-colors">{p.title}</h3>
+              <p className="text-white/60 text-sm leading-relaxed mb-6">{p.desc}</p>
+
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {p.stack.map((s) => (
+                  <span key={s} className="text-[11px] px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-white/70 font-mono">
+                    {s}
+                  </span>
+                ))}
+              </div>
+
+              {/* Flip button — bottom right */}
+              <button
+                data-hover
+                onClick={() => setFlipped(true)}
+                aria-label="Show project preview"
+                className="absolute bottom-0 right-0 group/flip flex items-center gap-2 px-3 py-2 rounded-full glass border border-cyan-400/30 hover:border-cyan-400 hover:text-cyan-300 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all"
+                style={{ boxShadow: '0 0 20px rgba(0,245,255,0.18)' }}
+              >
+                <ImageIcon className="w-3.5 h-3.5 transition-transform group-hover/flip:rotate-12" />
+                <span>Preview</span>
+              </button>
             </div>
           </div>
 
-          <div className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2" style={{ color: p.accent }}>
-            {p.tag}
-          </div>
-          <h3 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-cyan-400 transition-colors">{p.title}</h3>
-          <p className="text-white/60 text-sm leading-relaxed mb-6">{p.desc}</p>
+          {/* BACK FACE */}
+          <div
+            className={cardBase}
+            style={{
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)',
+              padding: 0,
+            }}
+          >
+            {/* Background image */}
+            <div className="absolute inset-0">
+              <img
+                src={p.image}
+                alt={p.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                draggable={false}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-[#0a0a0a]/30" />
+              <div
+                className="absolute inset-0 opacity-50"
+                style={{ background: `radial-gradient(circle at 30% 30%, ${p.accent}33, transparent 60%)` }}
+              />
+            </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {p.stack.map((s) => (
-              <span key={s} className="text-[11px] px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-white/70 font-mono">
-                {s}
-              </span>
-            ))}
+            <div className="relative h-full flex flex-col justify-between p-7 md:p-9">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.3em] font-mono mb-1" style={{ color: p.accent }}>
+                    {p.tag}
+                  </div>
+                  <div className="text-xl md:text-2xl font-bold">{p.title}</div>
+                </div>
+                <div className="flex gap-2">
+                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
+                    <Github className="w-4 h-4" />
+                  </a>
+                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5 max-w-[60%]">
+                  {p.stack.slice(0, 3).map((s) => (
+                    <span key={s} className="text-[10px] px-2 py-1 rounded-md bg-black/50 border border-white/15 text-white/80 font-mono backdrop-blur">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  data-hover
+                  onClick={() => setFlipped(false)}
+                  aria-label="Back to details"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full glass-strong border border-cyan-400/40 hover:border-cyan-400 hover:text-cyan-300 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all"
+                  style={{ boxShadow: '0 0 20px rgba(0,245,255,0.25)' }}
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
