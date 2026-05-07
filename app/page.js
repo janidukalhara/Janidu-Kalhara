@@ -6,6 +6,7 @@ import {
   Github, Linkedin, Mail, Phone, MapPin, ArrowDown, ExternalLink,
   Code2, Database, Brain, Server, Sparkles, Send, ArrowUpRight,
   Layers, Cpu, Globe, GitBranch, Zap, Box, Download, Image as ImageIcon, Undo2,
+  BookOpen, Calendar, Clock,
 } from 'lucide-react';
 
 const Hero3D = dynamic(() => import('@/components/Hero3D'), { ssr: false });
@@ -23,6 +24,7 @@ const NAV = [
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: '3D' },
+  { id: 'blog', label: 'Blog' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -421,6 +423,7 @@ const ProjectCard = ({ p, i }) => {
   const [flipped, setFlipped] = useState(false);
 
   const onMove = (e) => {
+    if (flipped) return; // freeze tilt while flipped so back face stays flat
     const c = ref.current; if (!c) return;
     const r = c.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
@@ -428,6 +431,14 @@ const ProjectCard = ({ p, i }) => {
     c.style.transform = `perspective(1000px) rotateX(${-y * 8}deg) rotateY(${x * 10}deg) translateZ(0)`;
   };
   const onLeave = () => {
+    if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+  };
+
+  const handleFlip = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setFlipped((v) => !v);
+    // reset tilt so flip animates from neutral
     if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
   };
 
@@ -445,12 +456,12 @@ const ProjectCard = ({ p, i }) => {
       className="tilt-card group relative"
     >
       {/* Tilt wrapper (outer 3D space + mouse-driven rotateX/Y) */}
-      <div ref={ref} className="tilt-card relative" style={{ minHeight: 420 }}>
+      <div ref={ref} className="tilt-card relative" style={{ minHeight: 460 }}>
         {/* Flip wrapper (independent rotateY toggle) */}
         <div
-          className="relative w-full h-full"
+          className="relative w-full"
           style={{
-            minHeight: 420,
+            minHeight: 460,
             transformStyle: 'preserve-3d',
             transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
             transition: 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -459,20 +470,24 @@ const ProjectCard = ({ p, i }) => {
           {/* FRONT FACE */}
           <div
             className={`${cardBase} hover:border-cyan-400/40`}
-            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+            style={{
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              pointerEvents: flipped ? 'none' : 'auto',
+            }}
           >
             <div className="shine-overlay" />
             <div
               className={`absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br ${p.gradient} blur-3xl opacity-50 group-hover:opacity-90 transition-opacity duration-700 rounded-full pointer-events-none`}
             />
-            <div className="relative h-full flex flex-col">
+            <div className="relative h-full flex flex-col pb-14">
               <div className="flex items-start justify-between mb-6">
                 <div className="text-5xl">{p.icon}</div>
                 <div className="flex gap-2">
-                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                  <a data-hover href="#" onClick={(e) => e.stopPropagation()} className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
                     <Github className="w-4 h-4" />
                   </a>
-                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
+                  <a data-hover href="#" onClick={(e) => e.stopPropagation()} className="p-2 rounded-full glass border border-white/10 hover:border-cyan-400/50 hover:text-cyan-400 transition-all">
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </div>
@@ -484,26 +499,28 @@ const ProjectCard = ({ p, i }) => {
               <h3 className="text-2xl md:text-3xl font-bold mb-3 group-hover:text-cyan-400 transition-colors">{p.title}</h3>
               <p className="text-white/60 text-sm leading-relaxed mb-6">{p.desc}</p>
 
-              <div className="flex flex-wrap gap-1.5 mb-2">
+              <div className="flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
                   <span key={s} className="text-[11px] px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-white/70 font-mono">
                     {s}
                   </span>
                 ))}
               </div>
-
-              {/* Flip button — bottom right */}
-              <button
-                data-hover
-                onClick={() => setFlipped(true)}
-                aria-label="Show project preview"
-                className="absolute bottom-0 right-0 group/flip flex items-center gap-2 px-3 py-2 rounded-full glass border border-cyan-400/30 hover:border-cyan-400 hover:text-cyan-300 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all"
-                style={{ boxShadow: '0 0 20px rgba(0,245,255,0.18)' }}
-              >
-                <ImageIcon className="w-3.5 h-3.5 transition-transform group-hover/flip:rotate-12" />
-                <span>Preview</span>
-              </button>
             </div>
+
+            {/* Flip button — bottom right, lifted above other layers */}
+            <button
+              type="button"
+              data-hover
+              onClick={handleFlip}
+              onMouseDown={(e) => e.stopPropagation()}
+              aria-label="Show project preview"
+              className="absolute bottom-5 right-5 z-30 group/flip flex items-center gap-2 px-3 py-2 rounded-full glass border border-cyan-400/40 hover:border-cyan-400 hover:text-cyan-200 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all cursor-pointer"
+              style={{ boxShadow: '0 0 22px rgba(0,245,255,0.25)', pointerEvents: 'auto' }}
+            >
+              <ImageIcon className="w-3.5 h-3.5 transition-transform group-hover/flip:rotate-12" />
+              <span>Preview</span>
+            </button>
           </div>
 
           {/* BACK FACE */}
@@ -514,6 +531,7 @@ const ProjectCard = ({ p, i }) => {
               WebkitBackfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
               padding: 0,
+              pointerEvents: flipped ? 'auto' : 'none',
             }}
           >
             {/* Background image */}
@@ -532,7 +550,7 @@ const ProjectCard = ({ p, i }) => {
               />
             </div>
 
-            <div className="relative h-full flex flex-col justify-between p-7 md:p-9">
+            <div className="relative h-full flex flex-col justify-between p-7 md:p-9 z-10">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.3em] font-mono mb-1" style={{ color: p.accent }}>
@@ -541,16 +559,16 @@ const ProjectCard = ({ p, i }) => {
                   <div className="text-xl md:text-2xl font-bold">{p.title}</div>
                 </div>
                 <div className="flex gap-2">
-                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
+                  <a data-hover href="#" onClick={(e) => e.stopPropagation()} className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
                     <Github className="w-4 h-4" />
                   </a>
-                  <a data-hover href="#" className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
+                  <a data-hover href="#" onClick={(e) => e.stopPropagation()} className="p-2 rounded-full glass border border-white/15 hover:border-cyan-400/60 hover:text-cyan-400 transition-all">
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-end justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5 max-w-[60%]">
                   {p.stack.slice(0, 3).map((s) => (
                     <span key={s} className="text-[10px] px-2 py-1 rounded-md bg-black/50 border border-white/15 text-white/80 font-mono backdrop-blur">
@@ -559,11 +577,13 @@ const ProjectCard = ({ p, i }) => {
                   ))}
                 </div>
                 <button
+                  type="button"
                   data-hover
-                  onClick={() => setFlipped(false)}
+                  onClick={handleFlip}
+                  onMouseDown={(e) => e.stopPropagation()}
                   aria-label="Back to details"
-                  className="flex items-center gap-2 px-3 py-2 rounded-full glass-strong border border-cyan-400/40 hover:border-cyan-400 hover:text-cyan-300 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all"
-                  style={{ boxShadow: '0 0 20px rgba(0,245,255,0.25)' }}
+                  className="z-30 flex items-center gap-2 px-3 py-2 rounded-full glass-strong border border-cyan-400/40 hover:border-cyan-400 hover:text-cyan-200 text-cyan-400 text-[11px] uppercase tracking-widest font-mono transition-all cursor-pointer"
+                  style={{ boxShadow: '0 0 20px rgba(0,245,255,0.25)', pointerEvents: 'auto' }}
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                   <span>Back</span>
@@ -619,6 +639,164 @@ const Interactive3D = () => (
   </section>
 );
 
+// ---------- BLOG ----------
+const POSTS = [
+  {
+    title: 'Building with the Gemini API: A Practical Field Guide',
+    excerpt:
+      'Lessons from shipping the Culinary Assistant — vision pipelines, structured output, and turning prompts into product features users actually love.',
+    tag: 'AI · Gemini',
+    accent: '#ff6ad5',
+    date: 'Jun 18, 2025',
+    read: '8 min',
+    cover:
+      'https://images.unsplash.com/photo-1488229297570-58520851e868?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHxoZWFsdGhjYXJlJTIwdGVjaG5vbG9neXxlbnwwfHx8YmxhY2t8MTc3ODE2Njc4NXww&ixlib=rb-4.1.0&q=85',
+  },
+  {
+    title: 'MERN at Scale: Lessons from PharmaQuote',
+    excerpt:
+      'Schema design for sensitive medical uploads, queue patterns for quotation flows, and how I cut turnaround time end-to-end.',
+    tag: 'MERN · Architecture',
+    accent: '#00f5ff',
+    date: 'May 02, 2025',
+    read: '6 min',
+    cover:
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxtZWRpY2FsJTIwZGFzaGJvYXJkfGVufDB8fHxibGFja3wxNzc4MTY2Nzg1fDA&ixlib=rb-4.1.0&q=85',
+  },
+  {
+    title: 'From Figma to Production Without the Pain',
+    excerpt:
+      'My pipeline for translating high-fidelity prototypes into shipped UIs — design tokens, component contracts, and automation that pays back weekly.',
+    tag: 'Design · UX',
+    accent: '#a259ff',
+    date: 'Apr 14, 2025',
+    read: '5 min',
+    cover:
+      'https://images.pexels.com/photos/8804979/pexels-photo-8804979.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  },
+  {
+    title: 'Why I Built a 3D Portfolio (and What I Learned)',
+    excerpt:
+      'React Three Fiber, Lenis smooth scroll, custom cursors and the small details that make a portfolio feel premium without killing performance.',
+    tag: 'Three.js · Web',
+    accent: '#00ff88',
+    date: 'Mar 29, 2025',
+    read: '7 min',
+    cover:
+      'https://images.unsplash.com/photo-1704278483976-9cca15325bc0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHx0YWN0aWNhbCUyMGdlYXJ8ZW58MHx8fGJsYWNrfDE3NzgxNjY3ODV8MA&ixlib=rb-4.1.0&q=85',
+  },
+];
+
+const BlogCard = ({ post, i }) => {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const c = ref.current; if (!c) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `perspective(1000px) rotateX(${-y * 5}deg) rotateY(${x * 7}deg) translateZ(0)`;
+  };
+  const onLeave = () => {
+    if (ref.current) ref.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+  };
+
+  return (
+    <motion.a
+      href="#"
+      data-hover
+      onClick={(e) => e.preventDefault()}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.6, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className="tilt-card group relative block"
+    >
+      <div ref={ref} className="tilt-card relative glass-strong rounded-3xl overflow-hidden border border-white/10 hover:border-cyan-400/40 transition-colors h-full flex flex-col">
+        <div className="shine-overlay" />
+
+        {/* Cover */}
+        <div className="relative h-48 overflow-hidden">
+          <img
+            src={post.cover}
+            alt={post.title}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/40 to-transparent" />
+          <div
+            className="absolute inset-0 opacity-50"
+            style={{ background: `radial-gradient(circle at 30% 30%, ${post.accent}33, transparent 60%)` }}
+          />
+          <div className="absolute top-4 left-4 text-[10px] uppercase tracking-[0.3em] font-mono px-2.5 py-1 rounded-full glass border border-white/15"
+               style={{ color: post.accent }}>
+            {post.tag}
+          </div>
+          <div className="absolute top-4 right-4 p-2 rounded-full glass border border-white/15 group-hover:border-cyan-400/60 group-hover:text-cyan-400 transition-all">
+            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="relative p-6 flex flex-col flex-1">
+          <h3 className="text-lg md:text-xl font-bold leading-snug mb-3 group-hover:text-cyan-400 transition-colors line-clamp-2">
+            {post.title}
+          </h3>
+          <p className="text-white/60 text-sm leading-relaxed mb-5 line-clamp-3 flex-1">{post.excerpt}</p>
+          <div className="flex items-center justify-between text-[11px] text-white/40 font-mono pt-4 border-t border-white/5">
+            <span className="flex items-center gap-1.5">
+              <Calendar className="w-3 h-3" /> {post.date}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3 h-3" /> {post.read}
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.a>
+  );
+};
+
+const Blog = () => (
+  <section id="blog" className="relative py-32 px-6">
+    <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" />
+    <div className="max-w-6xl mx-auto relative">
+      <SectionTitle
+        kicker="05 — Writing"
+        title="Latest Articles"
+        subtitle="Notes from the build — AI, MERN, design systems & creative web."
+      />
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+        {POSTS.map((post, i) => <BlogCard key={post.title} post={post} i={i} />)}
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="mt-12 text-center"
+      >
+        <a
+          href="#"
+          data-hover
+          onClick={(e) => e.preventDefault()}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass border border-cyan-400/30 hover:border-cyan-400 hover:text-cyan-200 text-cyan-400 text-sm font-semibold transition-all"
+          style={{ boxShadow: '0 0 24px rgba(0,245,255,0.18)' }}
+        >
+          <BookOpen className="w-4 h-4" />
+          Read the journal
+          <ArrowUpRight className="w-4 h-4" />
+        </a>
+      </motion.div>
+    </div>
+  </section>
+);
+
+
 // ---------- CONTACT ----------
 const Contact = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -649,7 +827,7 @@ const Contact = () => {
     <section id="contact" className="relative py-32 px-6">
       <div className="max-w-5xl mx-auto">
         <SectionTitle
-          kicker="05 — Get In Touch"
+          kicker="06 — Get In Touch"
           title="Let's Build Something"
           subtitle="Recruiters, tech leads, freelance clients — my inbox is open."
         />
@@ -822,6 +1000,7 @@ const App = () => {
       <Skills />
       <Projects />
       <Interactive3D />
+      <Blog />
       <Contact />
       <Footer />
     </main>

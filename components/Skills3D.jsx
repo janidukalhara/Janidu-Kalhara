@@ -13,7 +13,7 @@ const SKILLS = [
   { name: 'MongoDB',    slug: 'mongodb',       color: '#47a248', pos: [ 3.6, -1.6,  0.0] },
   { name: 'Python',     slug: 'python',        color: '#ffd64f', pos: [-1.6,  2.4,  1.2] },
   { name: 'TypeScript', slug: 'typescript',    color: '#3178c6', pos: [ 1.4,  2.6, -1.2] },
-  { name: 'Gemini',     slug: 'googlegemini',  color: '#ff6ad5', pos: [ 0.0,  0.0,  0.0], hero: true },
+  { name: 'Gemini',     slug: 'googlegemini',  color: '#ff6ad5', pos: [ 0.0,  0.0,  0.0] },
   { name: 'Tailwind',   slug: 'tailwindcss',   color: '#38bdf8', pos: [-0.4, -2.6,  1.0] },
   { name: 'PostgreSQL', slug: 'postgresql',    color: '#4f8fc6', pos: [ 1.8, -2.4, -1.0] },
   { name: 'Laravel',    slug: 'laravel',       color: '#ff2d20', pos: [-2.4,  0.2,  1.6] },
