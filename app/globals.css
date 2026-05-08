@@ -132,7 +132,8 @@ html.light .gradient-text {
   transition: transform 0.8s ease;
   pointer-events: none;
 }
-.tilt-card:hover .shine-overlay { transform: translateX(100%); }
+.tilt-card:hover .shine-overlay,
+.group:hover .shine-overlay { transform: translateX(100%); }
 
 /* ===== LIGHT MODE OVERRIDES for hardcoded utility classes ===== */
 html.light .text-white { color: #0a0a0a; }

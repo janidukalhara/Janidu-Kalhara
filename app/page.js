@@ -323,6 +323,7 @@ const SkillCard = ({ s, i }) => {
       data-hover
       className="group relative glass rounded-2xl p-6 hover:border-cyan-400/40 transition-all overflow-hidden"
     >
+      <div className="shine-overlay" />
       <div className={`absolute -top-8 -right-8 w-32 h-32 bg-gradient-to-br ${s.color} opacity-0 group-hover:opacity-20 blur-2xl transition-opacity duration-500 rounded-full`} />
       <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${s.color} bg-opacity-20 mb-4 relative`}>
         <Icon className="w-6 h-6 text-white" />
