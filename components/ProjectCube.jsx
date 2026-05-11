@@ -5,8 +5,8 @@ import { Suspense, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const FACES = [
-  { title: 'PharmaQuote', tag: 'MERN · Healthcare', color: '#00f5ff' },
-  { title: 'Culinary AI', tag: 'Gemini · Vision', color: '#aa00ff' },
+  { title: 'CollabNotes', tag: 'MERN · Text Editor', color: '#00f5ff' },
+  { title: 'EduCompass', tag: 'Figma · UI/UX', color: '#aa00ff' },
   { title: 'OEH Treads', tag: 'E-Commerce', color: '#ff00aa' },
   { title: 'MediLink AI', tag: 'SaaS · AI', color: '#00ff88' },
   { title: 'Eco Ride', tag: 'Java · MySQL', color: '#ffaa00' },

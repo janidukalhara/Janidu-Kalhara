@@ -8,17 +8,20 @@ import * as THREE from 'three';
 // slug:  https://cdn.simpleicons.org/{slug}/{hex}
 const SKILLS = [
   { name: 'React',      slug: 'react',         color: '#61dafb', pos: [-3.4,  1.6,  0.2] },
-  { name: 'Next.js',    slug: 'nextdotjs',     color: '#ffffff', pos: [ 3.2,  1.8, -0.4] },
-  { name: 'Node.js',    slug: 'nodedotjs',     color: '#8cc84b', pos: [-3.8, -1.4, -0.6] },
+  { name: 'Next.js',    slug: 'nextdotjs',     color: '#ffffff', pos: [ 3.8,  1.8, -0.4] },
+  { name: 'Node.js',    slug: 'nodedotjs',     color: '#8cc84b', pos: [-4.2, -1.4, -0.6] },
   { name: 'MongoDB',    slug: 'mongodb',       color: '#47a248', pos: [ 3.6, -1.6,  0.0] },
   { name: 'Python',     slug: 'python',        color: '#ffd64f', pos: [-1.6,  2.4,  1.2] },
   { name: 'TypeScript', slug: 'typescript',    color: '#3178c6', pos: [ 1.4,  2.6, -1.2] },
   { name: 'Gemini',     slug: 'googlegemini',  color: '#ff6ad5', pos: [ 0.0,  0.0,  0.0] },
-  { name: 'Tailwind',   slug: 'tailwindcss',   color: '#38bdf8', pos: [-0.4, -2.6,  1.0] },
+  { name: 'Tailwind',   slug: 'tailwindcss',   color: '#38bdf8', pos: [-0.4, -2.2,  0.8] },
   { name: 'PostgreSQL', slug: 'postgresql',    color: '#4f8fc6', pos: [ 1.8, -2.4, -1.0] },
-  { name: 'Laravel',    slug: 'laravel',       color: '#ff2d20', pos: [-2.4,  0.2,  1.6] },
-  { name: 'FastAPI',    slug: 'fastapi',       color: '#05998b', pos: [ 2.4,  0.4,  1.4] },
-  { name: 'Figma',      slug: 'figma',         color: '#a259ff', pos: [ 0.2,  1.0, -2.0] },
+  { name: 'Laravel',    slug: 'laravel',       color: '#ff2d20', pos: [-2.0,  0.2,  1.6] },
+  { name: 'FastAPI',    slug: 'fastapi',       color: '#05998b', pos: [ 2.2,  0.4,  1.4] },
+  { name: 'Figma',      slug: 'figma',         color: '#a259ff', pos: [-0.6,  2.0, -2.0] },
+  { name: 'JS',         slug: 'javascript',    color: '#f89820', pos: [ 4.4,  0.4, -1.0] },
+  { name: 'HTML5',      slug: 'html5',         color: '#e34c26', pos: [-1.8, -2.2,  2.0] },
+  { name: 'VUE.js',     slug: 'vuedotjs',      color: '#42b883', pos: [0.6,  -1.6, -2.0] },
 ];
 
 const hexToColor = (hex) => hex.replace('#', '');
