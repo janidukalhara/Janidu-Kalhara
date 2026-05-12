@@ -2,7 +2,7 @@ import './globals.css';
 import Providers from '@/components/Providers';
 
 export const metadata = {
-  title: "Janidu Kalhara — Full-Stack Developer & AI Engineer",
+  title: "Janidu Kalhara — Software Engineer | Full-Stack Developer | AI Engineer",
   description: "Premium 3D portfolio of Janidu Kalhara Perera. Full-Stack Developer specializing in MERN, AI integrations (Gemini API), and immersive web experiences.",
   keywords: ["Janidu Kalhara", "Full-Stack Developer", "AI Engineer", "React", "Next.js", "3D Portfolio", "MERN"],
   openGraph: {
