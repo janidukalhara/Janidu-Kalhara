@@ -44,6 +44,9 @@ const ThemeToggle = dynamic(() => import("@/components/ThemeToggle"), {
 const CustomCursor = dynamic(() => import("@/components/CustomCursor"), {
   ssr: false,
 });
+const MobileNav = dynamic(() => import("@/components/MobileNav"), {
+  ssr: false,
+});
 const ScrollProgress = dynamic(() => import("@/components/ScrollProgress"), {
   ssr: false,
 });
@@ -62,8 +65,22 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
+// Switch to folder nav only on genuinely small screens
+const MOBILE_BREAKPOINT = 1024;
+
 const Navbar = () => {
-  const [active, setActive] = useState("home");
+  const [active,   setActive]   = useState("home");
+  const [isNarrow, setIsNarrow] = useState(false);
+  const [mounted,  setMounted]  = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const checkWidth = () => setIsNarrow(window.innerWidth < MOBILE_BREAKPOINT);
+    checkWidth();
+    window.addEventListener("resize", checkWidth);
+    return () => window.removeEventListener("resize", checkWidth);
+  }, []);
+
   useEffect(() => {
     const onScroll = () => {
       const sections = NAV.map((n) => document.getElementById(n.id));
@@ -78,6 +95,8 @@ const Navbar = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  if (!mounted || isNarrow) return null;
 
   return (
     <motion.nav
@@ -274,7 +293,7 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="relative py-32 px-6">
+    <section id="about" className="relative py-16 md:py-32 px-4 md:px-6">
       <div className="max-w-6xl mx-auto">
         <SectionTitle
           kicker="01 — About"
@@ -469,7 +488,7 @@ const SkillCard = ({ s, i }) => {
 };
 
 const Skills = () => (
-  <section id="skills" className="relative py-32 px-6">
+  <section id="skills" className="relative py-16 md:py-32 px-4 md:px-6">
     <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
     <div className="max-w-6xl mx-auto relative">
       <SectionTitle
@@ -483,7 +502,7 @@ const Skills = () => (
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="relative h-[460px] md:h-[560px] glass-strong rounded-3xl overflow-hidden glow-border mb-10"
+        className="relative h-[320px] sm:h-[420px] md:h-[560px] glass-strong rounded-3xl overflow-hidden glow-border mb-10"
       >
         <Skills3D />
         <div className="absolute top-5 left-5 text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 font-mono flex items-center gap-2 pointer-events-none">
@@ -818,7 +837,7 @@ const ProjectCard = ({ p, i }) => {
 };
 
 const Projects = () => (
-  <section id="projects" className="relative py-32 px-6">
+  <section id="projects" className="relative py-16 md:py-32 px-4 md:px-6">
     <div className="max-w-6xl mx-auto">
       <SectionTitle
         kicker="03 — Selected Work"
@@ -836,7 +855,7 @@ const Projects = () => (
 
 // ---------- 3D INTERACTIVE ----------
 const Interactive3D = () => (
-  <section id="experience" className="relative py-32 px-6 overflow-hidden">
+  <section id="experience" className="relative py-16 md:py-32 px-4 md:px-6 overflow-hidden">
     <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
     <div className="max-w-6xl mx-auto relative">
@@ -850,11 +869,11 @@ const Interactive3D = () => (
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="relative h-[500px] md:h-[600px] glass-strong rounded-3xl overflow-hidden glow-border"
+        className="relative h-[320px] sm:h-[420px] md:h-[600px] glass-strong rounded-3xl overflow-hidden glow-border"
       >
         <ProjectCube />
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 flex items-center gap-2 font-mono pointer-events-none">
-          <Box className="w-3 h-3" /> Drag to rotate \ Hover to slow
+          <Box className="w-3 h-3" /> <span className="hidden md:inline">Drag to rotate · Hover to slow</span><span className="md:hidden">Touch &amp; drag to rotate</span>
         </div>
       </motion.div>
     </div>
@@ -1110,7 +1129,7 @@ const TimelineCard = ({ edu, i }) => {
 };
 
 const Education = () => (
-  <section id="education" className="relative py-32 px-6">
+  <section id="education" className="relative py-16 md:py-32 px-4 md:px-6">
     <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" />
     <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-cyan-500/5 blur-3xl rounded-full pointer-events-none" />
     <div className="max-w-5xl mx-auto relative">
@@ -1628,7 +1647,7 @@ const Blog = () => {
   const [activePost, setActivePost] = useState(null);
 
   return (
-    <section id="blog" className="relative py-32 px-6">
+    <section id="blog" className="relative py-16 md:py-32 px-4 md:px-6">
       <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" />
       <div className="max-w-6xl mx-auto relative">
         <SectionTitle
@@ -1682,7 +1701,7 @@ const Contact = () => {
   const [state, handleSubmit] = useForm("mpqbjbpq");
 
   return (
-    <section id="contact" className="relative py-32 px-6">
+    <section id="contact" className="relative py-16 md:py-32 px-4 md:px-6">
       <div className="max-w-5xl mx-auto">
         <SectionTitle
           kicker="07 — Get In Touch"
@@ -1936,6 +1955,7 @@ const App = () => {
       <CustomCursor />
       <ScrollProgress />
       <Navbar />
+      <MobileNav />
       <Hero />
       <About />
       <Skills />

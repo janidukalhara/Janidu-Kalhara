@@ -168,3 +168,31 @@ html.light .text-cyan-300 { color: #007a91; }
 html.light .text-purple-400 { color: #6622aa; }
 html.light .bg-cyan-400 { background-color: #00d4e6; }
 html.light .glow-text { text-shadow: 0 0 14px rgba(0, 153, 179, 0.35); }
+
+/* ── Mobile: 3D canvas touch support ── */
+canvas {
+  touch-action: none;
+}
+
+/* ── Mobile: safe area for folder nav ── */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+/* ── Mobile: skills hint ── */
+@media (max-width: 767px) {
+  .skills-hint-desktop { display: none !important; }
+}
+
+/* ── Mobile: prevent x-overflow from glow blobs ── */
+@media (max-width: 767px) {
+  section { overflow-x: hidden; }
+}
+
+/* ── Navbar: never overflow, always centered ── */
+nav ul {
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+/* Prevent body horizontal scroll on all widths */
+body { overflow-x: hidden; }
