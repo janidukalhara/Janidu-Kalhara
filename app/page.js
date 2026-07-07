@@ -883,15 +883,15 @@ const Interactive3D = () => (
 // ---------- EDUCATION ----------
 const EDUCATION_DATA = [
   {
-    title: "B.Sc.(Hons) Computer Science In Software Engineering",
+    title: "B.Sc.(Hons) Computer Science In Software Engineering (First Class)",
     institution: "Kingston University UK, via ESU",
-    period: "Sep 2025 — Present",
-    status: "Ongoing",
+    period: "June 2025 — June 2026",
+    status: "Completed",
     accent: "#00f5ff",
     instColor: "#a855f7",
     icon: "grad",
     detail:
-      "Pursuing advanced studies in computer science, focusing on modern software engineering practices, AI, Advanced Data Modelling, Data Analysis and distributed systems.",
+      "Completed advanced studies in computer science, focusing on modern software engineering practices, AI, Advanced Data Modelling, Data Analysis and distributed systems.",
   },
   {
     title: "Diploma in Full-Stack Development",
