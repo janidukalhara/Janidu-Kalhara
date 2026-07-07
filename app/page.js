@@ -324,7 +324,7 @@ const About = () => {
                   style={{ transform: "translateZ(40px)" }}
                 >
                   <img
-                    src="/janidu.jpg"
+                    src="/janidu.png"
                     alt="Janidu Kalhara Perera"
                     className="w-full h-full object-cover"
                     loading="lazy"
