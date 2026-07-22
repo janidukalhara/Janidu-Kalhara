@@ -896,8 +896,8 @@ const EDUCATION_DATA = [
   {
     title: "Diploma in Full-Stack Development",
     institution: "University of Moratuwa",
-    period: "Dec 2025 — Present",
-    status: "Ongoing",
+    period: "Dec 2023 — Dec 2024",
+    status: "Completed",
     accent: "#00f5ff",
     instColor: "#a855f7",
     icon: "code",
@@ -907,7 +907,7 @@ const EDUCATION_DATA = [
   {
     title: "HND in Software Engineering",
     institution: "ESU (Pearson BTEC)",
-    period: "Sep 2023 — Jul 2025",
+    period: "Sep 2023 — April 2025",
     status: "Completed",
     accent: "#00f5ff",
     instColor: "#00f5ff",
