@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import CircularText from "./effects/CircularText";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -15,6 +18,29 @@ const nav = [
 ];
 export function Header() {
   const { resolvedTheme, setTheme } = useTheme();
+  const press = useRef(null);
+  function reload(event) {
+    if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)
+      return;
+    event.preventDefault();
+    if (
+      event.detail &&
+      press.current &&
+      Math.hypot(
+        press.current.x - event.clientX,
+        press.current.y - event.clientY,
+      ) > 5
+    )
+      return;
+    sessionStorage.removeItem("jk-title");
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
+    history.scrollRestoration = "manual";
+    location.reload();
+  }
   const [open, toggle] = useState(false);
   const [active, select] = useState("home");
   useEffect(() => {
@@ -47,8 +73,30 @@ export function Header() {
   }, []);
   return (
     <header className={"sitebar " + (open ? "expanded" : "")}>
-      <a href="#home" className="signature" onClick={() => toggle(false)}>
-        <strong>JK</strong> Janidu Kalhara
+      <a
+        href="/"
+        className="signature"
+        aria-label="Janidu Kalhara, reload portfolio"
+        draggable={false}
+        onPointerDown={(e) => (press.current = { x: e.clientX, y: e.clientY })}
+        onClick={reload}
+      >
+        <span className="monogram" aria-hidden="true">
+          <CircularText
+            text="JANIDU ✦ KALHARA ✦ "
+            size={48}
+            fontSize={7}
+            spinDuration={20}
+            hoverTilt={20}
+            draggable
+            onHover="speedUp"
+            direction="clockwise"
+            fontWeight={900}
+          >
+            <strong>JK</strong>
+          </CircularText>
+        </span>
+        Janidu Kalhara
       </a>
       <nav id="mainlinks" aria-label="Sections">
         {nav.map(([id, name]) => (
@@ -93,30 +141,49 @@ export function StudioMotion() {
       show(false);
     else {
       sessionStorage.setItem("jk-title", "played");
-      timer = setTimeout(() => show(false), 2200);
+      timer = setTimeout(() => show(false), 3250);
     }
     const lenis = reduced
       ? null
       : new Lenis({
-          autoRaf: true,
-          anchors: true,
-          lerp: 0.105,
+          lerp: 0.083,
           smoothWheel: true,
-          prevent: (el) => el.closest?.("dialog"),
+          anchors: false,
+          allowNestedScroll: false,
+          prevent: (el) => !!el.closest?.("dialog,textarea"),
         });
-    const reveals = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("seen");
-            reveals.unobserve(entry.target);
-          }
-        }),
-      { rootMargin: "0px 0px -4% 0px" },
-    );
-    document
-      .querySelectorAll("[data-reveal]")
-      .forEach((el) => reveals.observe(el));
+    // Keep scroll time accurate even when GSAP smooths a slow frame.
+    const tick = () => lenis.raf(performance.now());
+    const navigate = (event) => {
+      const a = event.target.closest('a[href^="#"]');
+      if (
+        !a ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
+      const target = document.getElementById(a.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+      lenis.scrollTo(target, {
+        duration: 1.18,
+        easing: (t) => 1 - Math.pow(1 - t, 4),
+        onComplete: () => {
+          target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        },
+      });
+    };
+    if (lenis) {
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      document.addEventListener("click", navigate);
+    }
     const hero = document.querySelector(".hero");
     const move = (event) => {
       if (event.pointerType !== "mouse" || !cursor.current) return;
@@ -145,8 +212,9 @@ export function StudioMotion() {
     window.addEventListener("keydown", dismiss);
     return () => {
       clearTimeout(timer);
+      gsap.ticker.remove(tick);
+      document.removeEventListener("click", navigate);
       lenis?.destroy();
-      reveals.disconnect();
       window.removeEventListener("keydown", dismiss);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointermove", move);
@@ -161,8 +229,13 @@ export function StudioMotion() {
           aria-label="Skip introduction"
           onClick={() => show(false)}
         >
-          <span>JANIDU</span>
-          <small>KALHARA</small>
+          <span className="film-title">
+            <span className="film-name">JANIDU</span>
+            <span className="film-frames" aria-hidden="true">
+              JANIDU
+            </span>
+            <small>KALHARA</small>
+          </span>
           <i>Skip intro ↗</i>
         </button>
       )}

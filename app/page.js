@@ -12,14 +12,14 @@ import {
   Pause,
   Play,
   MapPin,
-  Medal,
-  GraduationCap,
-  Trophy,
   X,
   Box,
-  Send,
 } from "lucide-react";
-import { useForm } from "@formspree/react";
+import { StudyList, AwardCards } from "@/components/Highlights";
+import ContactForm from "@/components/ContactForm";
+import SkillIcon from "@/components/SkillIcon";
+import ScanLayer from "@/components/ScanLayer";
+import AnimatedContent from "@/components/effects/AnimatedContent";
 import { Header, StudioMotion } from "@/components/StudioMotion";
 import IdPass from "@/components/IdPass";
 import ProjectCube from "@/components/ProjectCube";
@@ -35,7 +35,6 @@ import {
   number,
   projects,
   skills,
-  studies,
   families,
 } from "@/lib/portfolio";
 
@@ -177,16 +176,16 @@ function Hero() {
 }
 function Label({ index, children }) {
   return (
-    <div className="kicker chapter">
+    <AnimatedContent className="kicker chapter" stagger={0} distance={46}>
       {number(index)}
       <i />
       {children}
-    </div>
+    </AnimatedContent>
   );
 }
 function Title({ children, accent }) {
   return (
-    <h2>
+    <AnimatedContent as="h2" distance={68}>
       <FoldText
         text={children}
         trigger="scroll"
@@ -196,7 +195,7 @@ function Title({ children, accent }) {
         stagger={0.032}
       />{" "}
       <em>{accent}</em>
-    </h2>
+    </AnimatedContent>
   );
 }
 
@@ -204,8 +203,12 @@ function About() {
   return (
     <section id="about" className="wash">
       <div className="wrap about">
-        <div data-reveal>
-          <Label index={1}>About</Label>
+        <AnimatedContent>
+          <div className="kicker chapter">
+            01
+            <i />
+            About
+          </div>
           <h2>
             Hi, I’m <em>Janidu.</em>
           </h2>
@@ -229,9 +232,9 @@ function About() {
               LinkedIn <ArrowUpRight />
             </a>
           </div>
-        </div>
+        </AnimatedContent>
         <IdPass />
-        <div className="facts" data-reveal>
+        <AnimatedContent className="facts">
           <div className="kicker">Quick facts</div>
           <dl>
             {[
@@ -248,7 +251,7 @@ function About() {
             ))}
           </dl>
           <em>“I like building things people can try.”</em>
-        </div>
+        </AnimatedContent>
       </div>
     </section>
   );
@@ -260,7 +263,7 @@ function Skills() {
     <section id="skills" className="wrap blockpad">
       <Label index={2}>Skills</Label>
       <Title accent="of my stack.">The periodic table</Title>
-      <div className="families row">
+      <AnimatedContent className="families row">
         {["All", ...Object.keys(families)].map((f, i) => (
           <button
             className={"pill tone" + (i - 1)}
@@ -275,8 +278,8 @@ function Skills() {
             {f}
           </button>
         ))}
-      </div>
-      <div className="chemistry" data-reveal>
+      </AnimatedContent>
+      <AnimatedContent className="chemistry">
         <div className="elements">
           {skills.map((s, i) => (
             <button
@@ -297,13 +300,13 @@ function Skills() {
           ))}
         </div>
         <div className={"spotlight tone" + current.category}>
-          <div key={current.name}>
-            <strong>{current.symbol}</strong>
+          <div key={current.name} aria-live="polite">
+            <SkillIcon symbol={current.symbol} />
             <h3>{current.name}</h3>
             <span>{current.family}</span>
           </div>
         </div>
-      </div>
+      </AnimatedContent>
     </section>
   );
 }
@@ -319,7 +322,7 @@ function Projects() {
           <Label index={3}>Selected work</Label>
           <div className="workhead">
             <Title accent="built.">Things I’ve</Title>
-            <div className="row">
+            <AnimatedContent className="row">
               <a href="#experience" className="pill">
                 <Box />
                 Project cube
@@ -341,9 +344,9 @@ function Projects() {
               >
                 <ArrowRight />
               </button>
-            </div>
+            </AnimatedContent>
           </div>
-          <div className="showcase" data-reveal>
+          <AnimatedContent stagger={0} className="showcase">
             {projects.slice(first, first + 3).map((p, i) => {
               const pos = first + i,
                 open = pos === which;
@@ -407,8 +410,8 @@ function Projects() {
                 </article>
               );
             })}
-          </div>
-          <div className="pager">
+          </AnimatedContent>
+          <AnimatedContent className="pager">
             {[0, 3, 6].map((n) => (
               <button
                 key={n}
@@ -417,15 +420,17 @@ function Projects() {
                 onClick={() => choose(n)}
               />
             ))}
-          </div>
+          </AnimatedContent>
         </div>
       </section>
       <section id="experience" className="wrap cubeStage">
         <div>
           <Label index={4}>Interactive 3D</Label>
           <Title accent="cube.">Project</Title>
-          <p>Drag to rotate. Choose a face to open its project.</p>
-          <div className="cubeList">
+          <AnimatedContent as="p">
+            Drag to rotate. Choose a face to open its project.
+          </AnimatedContent>
+          <AnimatedContent className="cubeList">
             {projects.slice(0, 6).map((p, i) => (
               <a
                 href="#projects"
@@ -437,9 +442,11 @@ function Projects() {
                 <ArrowUpRight />
               </a>
             ))}
-          </div>
+          </AnimatedContent>
         </div>
-        <ProjectCube projects={projects.slice(0, 6)} onSelect={choose} />
+        <AnimatedContent stagger={0}>
+          <ProjectCube projects={projects.slice(0, 6)} onSelect={choose} />
+        </AnimatedContent>
       </section>
     </>
   );
@@ -453,45 +460,13 @@ function Education() {
             <Label index={5}>Education</Label>
             <Title accent="learning.">Always</Title>
           </div>
-          <div>
-            {studies.map(([date, name, place, detail]) => (
-              <details key={name} data-reveal>
-                <summary>
-                  <span className="counter">{date}</span>
-                  <span>
-                    {name}
-                    <small>{place}</small>
-                  </span>
-                  <b>+</b>
-                </summary>
-                <p>{detail}</p>
-              </details>
-            ))}
-          </div>
+          <StudyList />
         </div>
       </section>
       <section id="achievements" className="wrap blockpad">
         <Label index={6}>Achievements</Label>
         <Title accent="moments.">Proud</Title>
-        <div className="awards">
-          {[
-            [Trophy, "Digital Vesak Lantern", "ESOFT Uni", "1st"],
-            [Medal, "Eco Trace", "University of Sri Jayewardenepura", "2nd"],
-            [
-              GraduationCap,
-              "First Class Honours",
-              "Kingston University",
-              "BSc",
-            ],
-          ].map(([Icon, name, org, rank]) => (
-            <article key={name} data-reveal>
-              <Icon />
-              <em>{rank}</em>
-              <h3>{name}</h3>
-              <p>{org}</p>
-            </article>
-          ))}
-        </div>
+        <AwardCards />
       </section>
     </>
   );
@@ -526,34 +501,59 @@ function Article({ post }) {
 function Blog() {
   const dialog = useRef(null);
   const [post, read] = useState(POSTS[0]);
+  function openArticle(e, article) {
+    const el = dialog.current;
+    const from = e.currentTarget.getBoundingClientRect();
+    read(article);
+    el.showModal();
+    el.scrollTop = 0;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const x = from.left + from.width / 2 - innerWidth / 2;
+    const y = from.top + from.height / 2 - innerHeight / 2;
+    el.animate(
+      [
+        {
+          opacity: 0,
+          transform: "translate(" + x + "px," + y + "px) scale(.56)",
+          borderRadius: "42px",
+        },
+        {
+          opacity: 1,
+          transform: "translate(0,0) scale(1)",
+          borderRadius: "25px",
+        },
+      ],
+      { duration: 560, easing: "cubic-bezier(.16,1,.3,1)" },
+    );
+  }
   return (
     <section id="blog" className="wash">
       <div className="wrap blockpad">
         <Label index={7}>Blog</Label>
         <Title accent="the build.">Behind</Title>
-        <div className="articles">
+        <AnimatedContent byRow className="articles">
           {POSTS.map((p) => (
             <button
-              data-reveal
               key={p.title}
-              onClick={() => {
-                read(p);
-                dialog.current.showModal();
-                dialog.current.scrollTop = 0;
-              }}
+              onClick={(e) => openArticle(e, p)}
+              aria-haspopup="dialog"
             >
-              <img src={p.cover} loading="lazy" alt="" />
-              <span>
-                <small>
-                  {p.tag} · {p.read} read
-                </small>
-                <strong>{p.title}</strong>
+              <span className="story-cover">
+                <img src={p.cover} loading="lazy" alt="" />
               </span>
-              <time>{p.date}</time>
-              <ArrowUpRight />
+              <span className="entry">
+                <small>{p.tag}</small>
+                <strong>{p.title}</strong>
+                <span className="entry-meta">
+                  <time>{p.date}</time> · {p.read} read{" "}
+                  <span className="circle">
+                    <ArrowUpRight />
+                  </span>
+                </span>
+              </span>
             </button>
           ))}
-        </div>
+        </AnimatedContent>
         <dialog
           ref={dialog}
           data-lenis-prevent
@@ -562,7 +562,7 @@ function Blog() {
             if (e.target === dialog.current) dialog.current.close();
           }}
         >
-          <div className="paper">
+          <div className="paper" key={post.title}>
             <button
               className="circle solid"
               aria-label="Close article"
@@ -571,7 +571,7 @@ function Blog() {
               <X />
             </button>
             <small>
-              {post.date} · {post.read} read
+              {post.tag} · {post.date} · {post.read} read
             </small>
             <h2 id="article-title">{post.title}</h2>
             <img src={post.cover} alt="" />
@@ -583,12 +583,11 @@ function Blog() {
   );
 }
 function Contact() {
-  const [state, submit] = useForm("mpqbjbpq");
   return (
     <section id="contact" className="wrap blockpad">
       <Label index={8}>Contact</Label>
       <div className="contact">
-        <div>
+        <AnimatedContent>
           <h2>
             Let’s build
             <br />
@@ -608,62 +607,18 @@ function Contact() {
               tileRadius={4}
             />
           </div>
-        </div>
-        {state.succeeded ? (
-          <h3 role="status">
-            Thanks for getting in touch. I’ll reply by email.
-          </h3>
-        ) : (
-          <form onSubmit={submit}>
-            <label>
-              Your name
-              <input
-                name="name"
-                autoComplete="name"
-                placeholder="Name"
-                required
-              />
-            </label>
-            <label>
-              Your email
-              <input
-                type="email"
-                autoComplete="email"
-                name="email"
-                placeholder="you@example.com"
-                required
-              />
-            </label>
-            <label>
-              Message
-              <textarea
-                name="message"
-                rows={3}
-                placeholder="What’s on your mind?"
-                required
-              />
-            </label>
-            {state.errors && (
-              <p role="alert">
-                The message couldn’t be sent. Please try again or reach me on LinkedIn.
-              </p>
-            )}
-            <button className="pill solid large" disabled={state.submitting}>
-              {state.submitting ? "Sending…" : "Send message"}
-              <Send />
-            </button>
-          </form>
-        )}
+        </AnimatedContent>
+        <ContactForm />
       </div>
-      <div className="pressure">
+      <AnimatedContent stagger={0} className="pressure">
         <TextPressure
           text="JANIDU"
           idle="wave"
           italic={false}
           pressureColor="#d59824"
         />
-      </div>
-      <footer>
+      </AnimatedContent>
+      <AnimatedContent as="footer" distance={40}>
         <span>© 2026 Janidu Kalhara</span>
         <div className="row">
           <a href={profile}>GitHub</a>
@@ -672,7 +627,7 @@ function Contact() {
             <ArrowUp />
           </a>
         </div>
-      </footer>
+      </AnimatedContent>
     </section>
   );
 }
@@ -683,12 +638,15 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Education />
-        <Blog />
-        <Contact />
+        <div className="after-hero">
+          <ScanLayer />
+          <About />
+          <Skills />
+          <Projects />
+          <Education />
+          <Blog />
+          <Contact />
+        </div>
       </main>
     </>
   );
