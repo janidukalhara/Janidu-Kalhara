@@ -1,99 +1,109 @@
-'use client';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Text, Edges } from '@react-three/drei';
-import { Suspense, useRef, useState } from 'react';
-import * as THREE from 'three';
+"use client";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { number } from "@/lib/portfolio";
 
-const FACES = [
-  { title: 'CollabNotes', tag: 'MERN · Text Editor', color: '#00f5ff' },
-  { title: 'EduCompass', tag: 'Figma · UI/UX', color: '#aa00ff' },
-  { title: 'OEH Treads', tag: 'E-Commerce', color: '#ff00aa' },
-  { title: 'MediLink AI', tag: 'SaaS · AI', color: '#00ff88' },
-  { title: 'Eco Ride', tag: 'Java · MySQL', color: '#ffaa00' },
-  { title: 'SwimPro', tag: 'C# · Business', color: '#0088ff' },
+// Keep native links on all six planes so the cube works without a WebGL context.
+const faces = [
+  "rotateY(0deg)",
+  "rotateY(90deg)",
+  "rotateY(180deg)",
+  "rotateY(-90deg)",
+  "rotateX(90deg)",
+  "rotateX(-90deg)",
 ];
-
-function Cube() {
-  const ref = useRef();
-  const [hover, setHover] = useState(false);
-  useFrame((_, delta) => {
-    if (!ref.current) return;
-    const speed = hover ? 0.15 : 0.4;
-    ref.current.rotation.x += delta * speed;
-    ref.current.rotation.y += delta * speed * 1.2;
+export default function ProjectCube({ projects, onSelect }) {
+  const stage = useRef(null),
+    cube = useRef(null);
+  const rotation = useRef({
+    x: -18,
+    y: -28,
+    drag: null,
+    moved: false,
+    hover: false,
   });
-
-  // 6 face transforms for size 2 cube
-  const size = 2;
-  const off = size / 2 + 0.001;
-  const faces = [
-    { pos: [0, 0, off], rot: [0, 0, 0] },
-    { pos: [0, 0, -off], rot: [0, Math.PI, 0] },
-    { pos: [off, 0, 0], rot: [0, Math.PI / 2, 0] },
-    { pos: [-off, 0, 0], rot: [0, -Math.PI / 2, 0] },
-    { pos: [0, off, 0], rot: [-Math.PI / 2, 0, 0] },
-    { pos: [0, -off, 0], rot: [Math.PI / 2, 0, 0] },
-  ];
-
+  useEffect(() => {
+    const state = rotation.current,
+      box = cube.current;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let raf,
+      last = 0;
+    const frame = (time) => {
+      const delta = Math.min(50, time - last);
+      last = time;
+      if (!state.drag && !reduce.matches && !state.hover)
+        state.y += delta * 0.013;
+      box.style.transform =
+        "rotateX(" + state.x + "deg) rotateY(" + state.y + "deg)";
+      raf = requestAnimationFrame(frame);
+    };
+    const watch = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (entry.isIntersecting) raf = requestAnimationFrame(frame);
+    });
+    watch.observe(stage.current);
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  const state = rotation.current;
+  function start(e) {
+    if (e.button !== 0) return;
+    state.drag = { x: e.clientX, y: e.clientY, rx: state.x, ry: state.y };
+    state.moved = false;
+    e.target.setPointerCapture(e.pointerId);
+  }
+  function move(e) {
+    const d = state.drag;
+    if (!d) return;
+    const dx = e.clientX - d.x,
+      dy = e.clientY - d.y;
+    if (Math.hypot(dx, dy) > 4) state.moved = true;
+    if (state.moved) {
+      state.y = d.ry + dx * 0.54;
+      state.x = Math.max(-90, Math.min(90, d.rx - dy * 0.54));
+    }
+  }
   return (
-    <group
-      ref={ref}
-      onPointerOver={() => setHover(true)}
-      onPointerOut={() => setHover(false)}
-    >
-      <mesh>
-        <boxGeometry args={[size, size, size]} />
-        <meshStandardMaterial
-          color="#0a0a0a"
-          metalness={0.9}
-          roughness={0.15}
-          emissive="#001122"
-          emissiveIntensity={0.3}
-        />
-        <Edges scale={1.001} threshold={15} color="#00f5ff" />
-      </mesh>
-      {faces.map((f, i) => (
-        <group key={i} position={f.pos} rotation={f.rot}>
-          <mesh>
-            <planeGeometry args={[size * 0.92, size * 0.92]} />
-            <meshBasicMaterial color={FACES[i].color} transparent opacity={0.08} />
-          </mesh>
-          <Text
-            position={[0, 0.15, 0.01]}
-            fontSize={0.22}
-            color={FACES[i].color}
-            anchorX="center"
-            anchorY="middle"
-            outlineWidth={0.005}
-            outlineColor="#000"
+    <div className="turntable" ref={stage}>
+      <div
+        className="cube"
+        ref={cube}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={() => (state.drag = null)}
+        onPointerCancel={() => (state.drag = null)}
+        onPointerEnter={() => (state.hover = true)}
+        onPointerLeave={() => (state.hover = false)}
+      >
+        {projects.map((p, i) => (
+          <a
+            href="#projects"
+            draggable={false}
+            tabIndex={-1}
+            className={"face side" + i}
+            key={p.name}
+            style={{
+              transform: faces[i] + " translateZ(calc(var(--edge) / 2))",
+            }}
+            onClick={(e) => {
+              if (state.moved) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              onSelect(i);
+            }}
           >
-            {FACES[i].title}
-          </Text>
-          <Text
-            position={[0, -0.18, 0.01]}
-            fontSize={0.11}
-            color="#ffffff"
-            anchorX="center"
-            anchorY="middle"
-          >
-            {FACES[i].tag}
-          </Text>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-export default function ProjectCube() {
-  return (
-    <Canvas camera={{ position: [3, 2, 4], fov: 45 }} dpr={[1, 1.5]}>
-      <Suspense fallback={null}>
-        <ambientLight intensity={0.5} />
-        <pointLight position={[5, 5, 5]} intensity={1.2} color="#00f5ff" />
-        <pointLight position={[-5, -3, -2]} intensity={0.8} color="#aa00ff" />
-        <Cube />
-        <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
-      </Suspense>
-    </Canvas>
+            <span>
+              {number(i + 1)} / 06 <ArrowUpRight />
+            </span>
+            <strong>{p.name}</strong>
+            <small>{p.kind}</small>
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }

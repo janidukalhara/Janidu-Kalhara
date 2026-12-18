@@ -1,0 +1,14 @@
+.text-pressure-title.is-stroke span {
+  position: relative;
+}
+
+.text-pressure-title.is-stroke span::after {
+  content: attr(data-char);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: transparent;
+  z-index: -1;
+  -webkit-text-stroke-width: var(--text-pressure-stroke-width);
+  -webkit-text-stroke-color: var(--text-pressure-stroke-color);
+}
