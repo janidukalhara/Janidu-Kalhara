@@ -1,62 +1,43 @@
 "use client";
-import { useRef } from "react";
+import { useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Medal, Trophy, GraduationCap, RotateCw } from "lucide-react";
 import TiltedCard, { TiltedCardLayer } from "./effects/TiltedCard";
 import AnimatedContent from "./effects/AnimatedContent";
 import { studies, number } from "@/lib/portfolio";
 
-function Study({ study, index }) {
-  const transition = useRef(null);
-  const [date, name, place, detail] = study;
-  function toggle(event) {
-    const row = event.currentTarget.parentElement;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    event.preventDefault();
-    const closing = row.open && !row.dataset.closing;
-    const start = row.getBoundingClientRect().height;
-    transition.current?.cancel();
-    if (closing) row.dataset.closing = "true";
-    else {
-      delete row.dataset.closing;
-      row.open = true;
-    }
-    const end = closing
-      ? event.currentTarget.offsetHeight + 1
-      : row.scrollHeight + 1;
-    const motion = row.animate(
-      [{ height: start + "px" }, { height: end + "px" }],
-      { duration: 440, easing: "cubic-bezier(.22,.84,.27,1)" },
-    );
-    transition.current = motion;
-    motion.onfinish = () => {
-      row.open = !closing;
-      delete row.dataset.closing;
-      transition.current = null;
-      ScrollTrigger.refresh(true);
-    };
-  }
-  return (
-    <details>
-      <summary onClick={toggle}>
-        <span className="counter">{number(index + 1)}</span>
-        <span>
-          {name}
-          <small>{place}</small>
-        </span>
-        <span className="counter">{date}</span>
-        <b aria-hidden="true">+</b>
-      </summary>
-      <p>{detail}</p>
-    </details>
-  );
-}
-
 export function StudyList() {
+  const [selected, select] = useState(null);
   return (
-    <AnimatedContent byRow className="study-list">
-      {studies.map((item, index) => (
-        <Study key={item[1]} study={item} index={index} />
+    <AnimatedContent
+      byRow
+      className="study-list"
+      onTransitionEnd={(event) => {
+        if (event.propertyName === "height") ScrollTrigger.refresh(true);
+      }}
+    >
+      {studies.map(([date, name, place, detail], index) => (
+        <details
+          key={name}
+          open={selected === index}
+          onToggle={() => ScrollTrigger.refresh(true)}
+        >
+          <summary
+            onClick={(event) => {
+              event.preventDefault();
+              select((current) => (current === index ? null : index));
+            }}
+          >
+            <span className="counter">{number(index + 1)}</span>
+            <span>
+              {name}
+              <small>{place}</small>
+            </span>
+            <span className="counter">{date}</span>
+            <b aria-hidden="true">+</b>
+          </summary>
+          <p>{detail}</p>
+        </details>
       ))}
     </AnimatedContent>
   );

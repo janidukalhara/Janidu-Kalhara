@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  BookOpen,
   ArrowDown,
   ArrowUp,
   ArrowRight,
@@ -472,41 +473,76 @@ function Education() {
   );
 }
 
+function inlineText(line) {
+  return line.split(/(\*\*.+?\*\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith("**"))
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
 function Article({ post }) {
   return (
     <div className="story">
-      {post.content.split(/```/).map((part, i) =>
-        i % 2 ? (
-          <pre key={i}>
-            <code>{part.slice(part.indexOf("\n") + 1).trimEnd()}</code>
-          </pre>
-        ) : (
-          part.split("\n").map((line, n) => {
-            if (!line.trim() || line.startsWith("## ")) return null;
-            if (line.startsWith("### "))
-              return <h3 key={i + "-" + n}>{line.slice(4)}</h3>;
+      {post.content
+        .trim()
+        .split(/```/)
+        .map((part, i) => {
+          if (i % 2) {
+            const [lang, ...lines] = part.split("\n");
             return (
-              <p key={i + "-" + n}>
-                {line
-                  .split(/\*\*(.*?)\*\*/g)
-                  .map((s, x) => (x % 2 ? <b key={x}>{s}</b> : s))}
-              </p>
+              <figure className="snippet" key={i}>
+                <figcaption>{lang}</figcaption>
+                <pre tabIndex={0}>
+                  <code>{lines.join("\n").trimEnd()}</code>
+                </pre>
+              </figure>
             );
-          })
-        ),
-      )}
+          }
+          return part
+            .trim()
+            .split(/\n\s*\n/)
+            .map((block, n) => {
+              const id = i + "-" + n;
+              if (!block || block.startsWith("## ")) return null;
+              if (block.startsWith("### "))
+                return <h3 key={id}>{block.slice(4)}</h3>;
+              if (/^(\d+\.|-) /.test(block)) {
+                const List = block.startsWith("-") ? "ul" : "ol";
+                return (
+                  <List key={id}>
+                    {block.split("\n").map((line, j) => (
+                      <li key={j}>
+                        {inlineText(line.replace(/^(\d+\.|-) /, ""))}
+                      </li>
+                    ))}
+                  </List>
+                );
+              }
+              return <p key={id}>{inlineText(block)}</p>;
+            });
+        })}
     </div>
   );
 }
+
 function Blog() {
   const dialog = useRef(null);
-  const [post, read] = useState(POSTS[0]);
-  function openArticle(e, article) {
+  const progress = useRef(null);
+  const [index, select] = useState(0);
+  const post = POSTS[index];
+  const next = (index + 1) % POSTS.length;
+
+  function showPost(i) {
+    select(i);
+    dialog.current.scrollTop = 0;
+    progress.current.style.transform = "scaleX(0)";
+  }
+  function openArticle(e, i) {
     const el = dialog.current;
     const from = e.currentTarget.getBoundingClientRect();
-    read(article);
+    showPost(i);
     el.showModal();
-    el.scrollTop = 0;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const x = from.left + from.width / 2 - innerWidth / 2;
     const y = from.top + from.height / 2 - innerHeight / 2;
@@ -514,16 +550,11 @@ function Blog() {
       [
         {
           opacity: 0,
-          transform: "translate(" + x + "px," + y + "px) scale(.56)",
-          borderRadius: "42px",
+          transform: "translate(" + x + "px," + y + "px) scale(.72,.35)",
         },
-        {
-          opacity: 1,
-          transform: "translate(0,0) scale(1)",
-          borderRadius: "25px",
-        },
+        { opacity: 1, transform: "translate(0,0) scale(1)" },
       ],
-      { duration: 560, easing: "cubic-bezier(.16,1,.3,1)" },
+      { duration: 580, easing: "cubic-bezier(.16,1,.3,1)" },
     );
   }
   return (
@@ -532,25 +563,21 @@ function Blog() {
         <Label index={7}>Blog</Label>
         <Title accent="the build.">Behind</Title>
         <AnimatedContent byRow className="articles">
-          {POSTS.map((p) => (
+          {POSTS.map((p, i) => (
             <button
               key={p.title}
-              onClick={(e) => openArticle(e, p)}
+              onClick={(e) => openArticle(e, i)}
               aria-haspopup="dialog"
             >
-              <span className="story-cover">
-                <img src={p.cover} loading="lazy" alt="" />
-              </span>
-              <span className="entry">
-                <small>{p.tag}</small>
+              <img src={p.cover} loading="lazy" alt="" />
+              <span>
+                <small>
+                  {p.tag} · {p.read} read
+                </small>
                 <strong>{p.title}</strong>
-                <span className="entry-meta">
-                  <time>{p.date}</time> · {p.read} read{" "}
-                  <span className="circle">
-                    <ArrowUpRight />
-                  </span>
-                </span>
               </span>
+              <time>{p.date}</time>
+              <ArrowUpRight />
             </button>
           ))}
         </AnimatedContent>
@@ -558,11 +585,37 @@ function Blog() {
           ref={dialog}
           data-lenis-prevent
           aria-labelledby="article-title"
+          onScroll={({ currentTarget: el }) => {
+            const fraction =
+              el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
+            progress.current.style.transform =
+              "scaleX(" + Math.max(0, Math.min(1, fraction)) + ")";
+          }}
           onClick={(e) => {
             if (e.target === dialog.current) dialog.current.close();
           }}
         >
-          <div className="paper" key={post.title}>
+          <div className="reading-bar">
+            <BookOpen aria-hidden="true" />
+            <span className="counter">
+              Article {number(index + 1)} / {number(POSTS.length)}
+            </span>
+            <button
+              className="circle"
+              aria-label="Previous article"
+              onClick={() =>
+                showPost((index + POSTS.length - 1) % POSTS.length)
+              }
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              className="circle"
+              aria-label="Next article"
+              onClick={() => showPost(next)}
+            >
+              <ArrowRight />
+            </button>
             <button
               className="circle solid"
               aria-label="Close article"
@@ -570,18 +623,51 @@ function Blog() {
             >
               <X />
             </button>
-            <small>
-              {post.tag} · {post.date} · {post.read} read
-            </small>
-            <h2 id="article-title">{post.title}</h2>
-            <img src={post.cover} alt="" />
-            <Article post={post} />
+            <i ref={progress} aria-hidden="true" />
           </div>
+          <article className="paper" key={post.title}>
+            <div className="story-intro">
+              <div>
+                <small className="kicker">
+                  <i />
+                  {post.tag}
+                </small>
+                <h2 id="article-title" aria-live="polite">
+                  {post.title}
+                </h2>
+                <p>
+                  <time>{post.date}</time> · {post.read} read
+                </p>
+              </div>
+              <div className="print" style={{ "--accent": post.accent }}>
+                <img src={post.cover} alt="" />
+              </div>
+            </div>
+            <Article post={post} />
+            <button
+              className="next-story"
+              onClick={() => {
+                showPost(next);
+                dialog.current
+                  .querySelector('[aria-label="Next article"]')
+                  .focus({ preventScroll: true });
+              }}
+            >
+              <span>
+                <small>Next article</small>
+                {POSTS[next].title}
+              </span>
+              <span className="circle">
+                <ArrowUpRight />
+              </span>
+            </button>
+          </article>
         </dialog>
       </div>
     </section>
   );
 }
+
 function Contact() {
   return (
     <section id="contact" className="wrap blockpad">

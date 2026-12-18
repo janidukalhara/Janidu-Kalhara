@@ -7,6 +7,15 @@ import Lenis from "lenis";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 
+// One project per cut. The last frame dissolves into the solid wordmark.
+const shots = [
+  ["chill", "40%"],
+  ["NexusJ", "37%"],
+  ["terramind", "54%"],
+  ["OEH", "26%"],
+  ["medilink", "46%"],
+  ["vito", "51%"],
+];
 const nav = [
   ["about", "About"],
   ["skills", "Skills"],
@@ -136,12 +145,13 @@ export function StudioMotion() {
   const [intro, show] = useState(true);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let timer;
+    let fallback;
     if (reduced || location.hash || sessionStorage.getItem("jk-title"))
       show(false);
     else {
       sessionStorage.setItem("jk-title", "played");
-      timer = setTimeout(() => show(false), 3250);
+      // The CSS intro may finish before hydration on slow connections.
+      fallback = setTimeout(() => show(false), 4300);
     }
     const lenis = reduced
       ? null
@@ -211,7 +221,7 @@ export function StudioMotion() {
     const dismiss = () => show(false);
     window.addEventListener("keydown", dismiss);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(fallback);
       gsap.ticker.remove(tick);
       document.removeEventListener("click", navigate);
       lenis?.destroy();
@@ -227,11 +237,29 @@ export function StudioMotion() {
         <button
           className="cinema"
           aria-label="Skip introduction"
+          onAnimationEnd={(event) => {
+            if (event.animationName === "curtain") show(false);
+          }}
           onClick={() => show(false)}
         >
           <span className="film-title">
             <span className="film-name">JANIDU</span>
             <span className="film-frames" aria-hidden="true">
+              {shots.map(([image, center], i) => (
+                <span
+                  key={image}
+                  className="film-shot"
+                  style={{
+                    backgroundImage: "url(/work/" + image + ".webp)",
+                    "--cut": i,
+                    "--center": center,
+                  }}
+                >
+                  JANIDU
+                </span>
+              ))}
+            </span>
+            <span aria-hidden="true" className="film-glint">
               JANIDU
             </span>
             <small>KALHARA</small>
