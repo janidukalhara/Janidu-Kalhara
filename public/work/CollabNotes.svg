@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580">
+  <rect width="960" height="580" fill="#fff"/>
+  <g fill="#232638" font-family="Arial, sans-serif">
+    <text x="64" y="96" font-size="48" font-weight="bold">CollabNotes</text>
+    <path stroke="#d9dbe4" stroke-width="2" d="M64 138h832"/>
+    <g font-size="44">
+      <text x="64" y="226">Project notes</text>
+      <text x="124" y="329">Draft the first idea</text>
+      <text x="124" y="410">Invite a collaborator</text>
+      <text x="124" y="491">Edit together</text>
+    </g>
+  </g>
+  <path d="M68 311l11 11 21-24M68 392l11 11 21-24M68 473l11 11 21-24" stroke="#6951be" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

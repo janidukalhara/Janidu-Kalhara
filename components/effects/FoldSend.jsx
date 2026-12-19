@@ -120,7 +120,7 @@ export default function FoldSend({
   return (
     <motion.button
       type="submit"
-      className={`relative inline-flex items-center justify-center max-w-full box-border [padding:0_12px] border-0 bg-transparent [outline-offset:3px] appearance-none [font-family:inherit] font-medium leading-none tracking-[-.02em] select-none [touch-action:manipulation] isolate focus-visible:[outline:1px_solid_color-mix(in_srgb,currentColor_45%,transparent)] ${className ? ` ${className}` : ''}`}
+      className={`relative inline-flex items-center justify-center max-w-full box-border [padding:0_12px] border-0 bg-transparent [outline-offset:3px] appearance-none [font-family:inherit] font-medium leading-none tracking-[-.02em] select-none [touch-action:manipulation] isolate focus-visible:outline-none ${className ? ` ${className}` : ''}`}
       data-state={stage}
       disabled={disabled}
       aria-label={failed ? `Send failed. ${retryLabel}` : text}
@@ -142,7 +142,7 @@ export default function FoldSend({
     >
       <motion.span
         aria-hidden="true"
-        className="absolute h-full max-w-full pointer-events-none [box-shadow:0_1px_2px_#0000000a,0_0_0_1px_light-dark(#0000000e,transparent)]"
+        className="fold-send-surface absolute h-full max-w-full pointer-events-none [box-shadow:0_1px_2px_#0000000a,0_0_0_1px_light-dark(#0000000e,transparent)]"
         style={{ background }}
         initial={false}
         animate={{

@@ -712,30 +712,23 @@ dd {
   overflow: hidden;
   background: linear-gradient(150deg, #fee48f, #f6b95c);
   perspective: 900px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.screen img,
-.note {
+.screen .project-lens {
   width: 89%;
-  border-radius: 10px;
   box-shadow: 0 20px 40px #5030004a;
   transform: rotateY(-10deg) rotateZ(3deg);
   transition: transform 0.6s;
   max-height: 370px;
-  object-fit: cover;
-  object-position: top;
+  touch-action: pan-y pinch-zoom;
 }
-.screen:hover img {
+.screen:hover .project-lens,
+.screen .project-lens:is(:focus-visible, [data-visible="true"]) {
   transform: none;
 }
-.note {
-  background: #fff;
-  color: #232638;
-  padding: 25px;
-  line-height: 1.8;
-}
-.note p {
-  color: #292433;
-  margin: 14px 0;
+.screen .project-lens img {
+  max-height: inherit;
+  object-position: top;
 }
 .pager {
   display: flex;
@@ -1368,8 +1361,7 @@ footer .row {
     height: 250px;
     grid-row: 1;
   }
-  .screen img,
-  .note {
+  .screen .project-lens {
     width: 68%;
     max-height: 200px;
   }
@@ -1552,14 +1544,9 @@ footer .row {
   .case .screen {
     height: 54vw;
   }
-  .screen img,
-  .note {
+  .screen .project-lens {
     max-height: 45vw;
     width: 88%;
-  }
-  .note {
-    font-size: 13px;
-    line-height: 1.2;
   }
   .case h3 {
     margin: 16px 0 10px;
@@ -2132,7 +2119,11 @@ body:not(:has(.cinema)) .bottomline {
   line-height: 1.4;
   animation: arrive 0.4s ease both;
 }
-.dark .send-row button {
+.send-row button:focus-visible .fold-send-surface {
+  outline: 3px solid #8450ea;
+  outline-offset: 4px;
+}
+.dark .send-row .fold-send-surface {
   box-shadow: 0 0 0 1px var(--line);
 }
 @media (max-width: 1040px) {

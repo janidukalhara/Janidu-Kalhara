@@ -25,6 +25,7 @@ import { Header, StudioMotion } from "@/components/StudioMotion";
 import IdPass from "@/components/IdPass";
 import ProjectCube from "@/components/ProjectCube";
 import Magnet from "@/components/effects/Magnet";
+import FocusLens from "@/components/effects/FocusLens";
 import FoldText from "@/components/effects/FoldText";
 import SplitFlapText from "@/components/effects/SplitFlapText";
 import TextPressure from "@/components/effects/TextPressure";
@@ -381,24 +382,22 @@ function Projects() {
                         </div>
                       </div>
                       <div className="screen">
-                        {p.image ? (
-                          <img
-                            loading="lazy"
-                            src={"/work/" + p.image + ".webp"}
-                            alt={p.name + " preview"}
-                          />
-                        ) : (
-                          <div className="note">
-                            <b>CollabNotes</b>
-                            <hr />
-                            <p>Project notes</p>
-                            <span>
-                              ✓ Draft the first idea
-                              <br />✓ Invite a collaborator
-                              <br />✓ Edit together
-                            </span>
-                          </div>
-                        )}
+                        <FocusLens
+                          className="project-lens"
+                          src={
+                            p.image
+                              ? "/work/" + p.image + ".webp"
+                              : "/work/CollabNotes.svg"
+                          }
+                          alt={p.name + " preview"}
+                          zoom={2.4}
+                          diameter={140}
+                          refraction={0.8}
+                          dispersion={0.42}
+                          softness={0.18}
+                          radius={19}
+                          showBadge
+                        />
                       </div>
                     </div>
                   ) : (
