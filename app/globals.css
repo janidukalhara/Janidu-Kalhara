@@ -2211,12 +2211,13 @@ body:not(:has(.cinema)) .bottomline {
 }
 /* The header keeps its own JK mark and theme switch in both navigation modes. */
 .sitebar .desktop-nav {
-  --gn-frame: rgba(32, 35, 53, 0.94) !important;
-  --gn-muted: #e2dfeb !important;
-  --gn-frame-shadow: 0 9px 26px -15px #110f27a6 !important;
-  --gn-x: clamp(9px, 1.1vw, 18px) !important;
-  --gn-font: clamp(13px, 1.04vw, 16px) !important;
   flex: none;
+  line-height: 1.25;
+}
+@media (max-width: 1040px) {
+  .sitebar .desktop-nav {
+    --link-padding: 0.66em;
+  }
 }
 .desktop-nav ul {
   flex-wrap: nowrap;
@@ -2224,11 +2225,10 @@ body:not(:has(.cinema)) .bottomline {
 .desktop-nav canvas {
   max-width: none;
 }
-.desktop-nav a {
-  letter-spacing: -0.018em;
-}
-.desktop-nav ul[aria-hidden] span {
-  letter-spacing: -0.018em;
+/* Keep the gooey highlight's text precisely aligned with each link. */
+.desktop-nav li > :is(a, span) {
+  font-weight: 550;
+  letter-spacing: -0.025em;
 }
 .desktop-nav a:focus-visible {
   outline: 2px solid var(--gold);

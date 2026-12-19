@@ -122,6 +122,7 @@ const compactQuery =
   "(max-width: 960px), (pointer: coarse) and (max-width: 1180px)";
 export function Header() {
   const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
   const press = useRef(null);
   function reload(event) {
     if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)
@@ -226,9 +227,9 @@ export function Header() {
           items={nav}
           activeIndex={index}
           initialActiveIndex={0}
-          theme="dark"
+          theme={dark ? "dark" : "light"}
           size="md"
-          frame
+          frame={false}
           particleCount={15}
           spread={56}
           animationTime={600}
@@ -236,15 +237,27 @@ export function Header() {
           gooeyness={0.5}
           wobble={0.5}
           hoverEffect
-          color="#fff5de"
-          activeTextColor="#212437"
-          colors={["#ffe09a", "#fff5de", "#fff5de"]}
+          color={dark ? "#fff5de" : "#212437"}
+          activeTextColor="var(--paper)"
+          colors={
+            dark
+              ? ["#ffe09a", "#fff5de", "#fff5de"]
+              : ["#d59824", "#212437", "#212437"]
+          }
+          style={{
+            "--gn-ink": "var(--ink)",
+            "--gn-muted": "var(--ink)",
+            "--gn-gap": "0.22vw",
+            "--gn-font": "clamp(13px, 1vw, 17px)",
+            "--gn-x": "var(--link-padding, 1.05em)",
+            "--gn-y": "0.72em",
+          }}
         />
       )}
       <button
         className="circle theme"
         aria-label="Switch color theme"
-        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+        onClick={() => setTheme(dark ? "light" : "dark")}
       >
         <Moon />
         <Sun />
