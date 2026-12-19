@@ -4,19 +4,102 @@ import CircularText from "./effects/CircularText";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import GooeyNav from "./effects/GooeyNav";
+import StaggeredMenu from "./effects/StaggeredMenu";
+import { profile, linkedin } from "@/lib/portfolio";
+import { Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 
-// One project per cut. The last frame dissolves into the solid wordmark.
-const shots = [
-  ["chill", "40%"],
-  ["NexusJ", "37%"],
-  ["terramind", "54%"],
-  ["OEH", "26%"],
-  ["medilink", "46%"],
-  ["vito", "51%"],
-];
+const frames = ["/intro/scenes-a.avif", "/intro/scenes-b.avif"];
+
+// The two strips share a coordinate system. Each project occupies 260 units.
+function ComicIntro({ dismiss }) {
+  const [ready, start] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const play = () => {
+      if (live) start(true);
+    };
+    const timeout = setTimeout(play, 1200);
+    const images = frames.map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    });
+    Promise.allSettled([
+      ...images,
+      document.fonts.load('1000 300px "DM Sans"', "JANIDU"),
+    ]).then(play);
+    return () => {
+      live = false;
+      clearTimeout(timeout);
+    };
+  }, []);
+  return (
+    <button
+      className="cinema"
+      data-playing={ready}
+      aria-label="Skip introduction"
+      onAnimationEnd={(event) => {
+        if (event.animationName === "curtain") dismiss();
+      }}
+      onClick={dismiss}
+    >
+      <span className="film-title">
+        <svg aria-hidden="true" className="film-name" viewBox="0 0 1000 260">
+          <defs>
+            <clipPath id="intro-letters">
+              <text
+                x="4"
+                y="240"
+                textLength="972"
+                lengthAdjust="spacingAndGlyphs"
+              >
+                JANIDU
+              </text>
+            </clipPath>
+            <linearGradient id="intro-sheen">
+              <stop stopColor="#fff" stopOpacity="0" />
+              <stop offset=".5" stopColor="#ffce5f" stopOpacity=".8" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <g clipPath="url(#intro-letters)">
+            <rect width="1000" height="260" fill="currentColor" />
+            <g className="film-frames">
+              <g transform="rotate(-1.4 500 130)">
+                <g className="film-strip">
+                  {frames.map((src, i) => (
+                    <image
+                      key={src}
+                      href={src}
+                      x="-20"
+                      y={1300 * i}
+                      width="1040"
+                      height="1301"
+                      preserveAspectRatio="none"
+                    />
+                  ))}
+                </g>
+              </g>
+            </g>
+            <rect
+              className="film-glint"
+              width="480"
+              height="260"
+              fill="url(#intro-sheen)"
+            />
+          </g>
+        </svg>
+        <small>KALHARA</small>
+      </span>
+      <i>Skip intro ↗</i>
+    </button>
+  );
+}
+
 const nav = [
+  ["home", "Home"],
   ["about", "About"],
   ["skills", "Skills"],
   ["projects", "Work"],
@@ -24,7 +107,19 @@ const nav = [
   ["achievements", "Awards"],
   ["blog", "Blog"],
   ["contact", "Contact"],
+].map(([id, label]) => ({
+  label,
+  href: "#" + id,
+  link: "#" + id,
+  ariaLabel: "Go to " + label,
+}));
+
+const socials = [
+  { label: "GitHub", link: profile },
+  { label: "LinkedIn", link: linkedin },
 ];
+const compactQuery =
+  "(max-width: 960px), (pointer: coarse) and (max-width: 1180px)";
 export function Header() {
   const { resolvedTheme, setTheme } = useTheme();
   const press = useRef(null);
@@ -50,38 +145,56 @@ export function Header() {
     history.scrollRestoration = "manual";
     location.reload();
   }
-  const [open, toggle] = useState(false);
+  const [compact, setCompact] = useState(null);
+  const targetRef = useRef(null);
   const [active, select] = useState("home");
   useEffect(() => {
     const sections = [...document.querySelectorAll("main section[id]")];
+    const query = window.matchMedia(compactQuery);
+    const resize = () => setCompact(query.matches);
+    resize();
+    query.addEventListener("change", resize);
     const watch = () => {
       const section = sections
         .filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.36)
         .pop();
-      select(
-        innerHeight + scrollY >= document.documentElement.scrollHeight - 4
-          ? "contact"
-          : section?.id === "experience"
-            ? "projects"
-            : section?.id || "home",
-      );
+      if (!targetRef.current)
+        select(
+          innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+            ? "contact"
+            : section?.id === "experience"
+              ? "projects"
+              : section?.id || "home",
+        );
       document
         .querySelector(".sitebar")
         .classList.toggle("scrolled", scrollY > 48);
     };
-    const close = (e) => {
-      if (e.key === "Escape") toggle(false);
+    const release = () => {
+      targetRef.current = null;
+      watch();
     };
+    const follow = (event) => {
+      targetRef.current = event.detail;
+      select(event.detail);
+    };
+    const interrupts = ["wheel", "touchstart", "keydown", "portfolio:arrived"];
     watch();
-    window.addEventListener("scroll", watch);
-    window.addEventListener("keydown", close);
+    window.addEventListener("scroll", watch, { passive: true });
+    window.addEventListener("portfolio:travel", follow);
+    interrupts.forEach((type) =>
+      window.addEventListener(type, release, { passive: true }),
+    );
     return () => {
+      query.removeEventListener("change", resize);
       window.removeEventListener("scroll", watch);
-      window.removeEventListener("keydown", close);
+      window.removeEventListener("portfolio:travel", follow);
+      interrupts.forEach((type) => window.removeEventListener(type, release));
     };
   }, []);
+  const index = nav.findIndex((item) => item.href === "#" + active);
   return (
-    <header className={"sitebar " + (open ? "expanded" : "")}>
+    <header className="sitebar">
       <a
         href="/"
         className="signature"
@@ -107,18 +220,27 @@ export function Header() {
         </span>
         Janidu Kalhara
       </a>
-      <nav id="mainlinks" aria-label="Sections">
-        {nav.map(([id, name]) => (
-          <a
-            key={id}
-            href={"#" + id}
-            aria-current={active === id ? "location" : undefined}
-            onClick={() => toggle(false)}
-          >
-            {name}
-          </a>
-        ))}
-      </nav>
+      {compact === false && (
+        <GooeyNav
+          className="desktop-nav"
+          items={nav}
+          activeIndex={index}
+          initialActiveIndex={0}
+          theme="dark"
+          size="md"
+          frame
+          particleCount={15}
+          spread={56}
+          animationTime={600}
+          timeVariance={300}
+          gooeyness={0.5}
+          wobble={0.5}
+          hoverEffect
+          color="#fff5de"
+          activeTextColor="#212437"
+          colors={["#ffe09a", "#fff5de", "#fff5de"]}
+        />
+      )}
       <button
         className="circle theme"
         aria-label="Switch color theme"
@@ -127,15 +249,20 @@ export function Header() {
         <Moon />
         <Sun />
       </button>
-      <button
-        className="circle hamburger"
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        aria-controls="mainlinks"
-        onClick={() => toggle(!open)}
-      >
-        {open ? <X /> : <Menu />}
-      </button>
+      {compact && (
+        <StaggeredMenu
+          items={nav}
+          activeIndex={index}
+          socialItems={socials}
+          position="right"
+          displaySocials
+          displayItemNumbering
+          menuButtonColor="#ffffff"
+          openMenuButtonColor="#ffffff"
+          colors={["#B497CF", "#5227FF"]}
+          accentColor="#5227FF"
+        />
+      )}
     </header>
   );
 }
@@ -150,8 +277,8 @@ export function StudioMotion() {
       show(false);
     else {
       sessionStorage.setItem("jk-title", "played");
-      // The CSS intro may finish before hydration on slow connections.
-      fallback = setTimeout(() => show(false), 4300);
+      // Failsafe for an interrupted animation or unavailable images.
+      fallback = setTimeout(() => show(false), 6000);
     }
     const lenis = reduced
       ? null
@@ -180,10 +307,14 @@ export function StudioMotion() {
       if (!target) return;
       event.preventDefault();
       if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+      window.dispatchEvent(
+        new CustomEvent("portfolio:travel", { detail: target.id }),
+      );
       lenis.scrollTo(target, {
         duration: 1.18,
         easing: (t) => 1 - Math.pow(1 - t, 4),
         onComplete: () => {
+          window.dispatchEvent(new Event("portfolio:arrived"));
           target.setAttribute("tabindex", "-1");
           target.focus({ preventScroll: true });
         },
@@ -233,40 +364,7 @@ export function StudioMotion() {
   }, []);
   return (
     <>
-      {intro && (
-        <button
-          className="cinema"
-          aria-label="Skip introduction"
-          onAnimationEnd={(event) => {
-            if (event.animationName === "curtain") show(false);
-          }}
-          onClick={() => show(false)}
-        >
-          <span className="film-title">
-            <span className="film-name">JANIDU</span>
-            <span className="film-frames" aria-hidden="true">
-              {shots.map(([image, center], i) => (
-                <span
-                  key={image}
-                  className="film-shot"
-                  style={{
-                    backgroundImage: "url(/work/" + image + ".webp)",
-                    "--cut": i,
-                    "--center": center,
-                  }}
-                >
-                  JANIDU
-                </span>
-              ))}
-            </span>
-            <span aria-hidden="true" className="film-glint">
-              JANIDU
-            </span>
-            <small>KALHARA</small>
-          </span>
-          <i>Skip intro ↗</i>
-        </button>
-      )}
+      {intro && <ComicIntro dismiss={() => show(false)} />}
       <div ref={cursor} className="cursor" aria-hidden="true">
         <svg width="23" height="26" viewBox="0 0 23 26">
           <path
