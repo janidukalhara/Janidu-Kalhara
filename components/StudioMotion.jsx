@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import SideRays from "./effects/SideRays";
 import CircularText from "./effects/CircularText";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,7 +14,6 @@ const frames = ["/intro/scenes-a.avif", "/intro/scenes-b.avif"];
 
 // The two strips share a coordinate system. Each project occupies 260 units.
 function ComicIntro({ dismiss }) {
-  const { resolvedTheme } = useTheme();
   const [ready, start] = useState(false);
   useEffect(() => {
     let live = true;
@@ -47,32 +45,6 @@ function ComicIntro({ dismiss }) {
       }}
       onClick={dismiss}
     >
-      {ready && (
-        <div className="intro-rays" aria-hidden="true">
-          <SideRays
-            rayColor1="#FFC46B"
-            rayColor2="#96c8ff"
-            origin="top-right"
-            speed={2.5}
-            intensity={2}
-            spread={2}
-            density={5}
-            followMouse
-            blend={0.6}
-            sharpness={0.5}
-            tilt={0}
-            falloff={1.6}
-            glow={1}
-            saturation={1}
-            dust={0}
-            mouseInfluence={0.5}
-            intro
-            lightMode={resolvedTheme !== "dark"}
-            opacity={1}
-            maxDevicePixelRatio={1}
-          />
-        </div>
-      )}
       <span className="film-title">
         <svg aria-hidden="true" className="film-name" viewBox="0 0 1000 260">
           <defs>
