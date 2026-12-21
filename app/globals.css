@@ -279,6 +279,51 @@ footer,
   isolation: isolate;
   overflow: hidden;
 }
+.hero-field,
+.intro-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-field {
+  mask-image: linear-gradient(to bottom, #0003, #000 19%, #000 60%, #0006 82%, #0002);
+}
+.intro-rays {
+  mix-blend-mode: multiply;
+}
+.dark .intro-rays {
+  mix-blend-mode: screen;
+}
+/* Keep the original content usable on browsers without GPU acceleration. */
+.intro-rays canvas[data-fallback] {
+  background: conic-gradient(at 103% -5%, transparent 180deg, #96c8ff66 198deg,
+    transparent 211deg, #ffc46b75 218deg, transparent 226deg,
+    #96c8ff88 240deg, transparent 250deg, #ffc46b55 255deg, transparent 270deg);
+  mask-image: radial-gradient(ellipse at top right, black, transparent 67%);
+}
+.hero-field canvas[data-fallback] {
+  background:
+    radial-gradient(ellipse 3px 1.5px, #2c64edaa, transparent) 0 0 / 93px 137px,
+    radial-gradient(ellipse 1.5px 3px, #f84240aa, transparent) 0 0 / 157px 93px,
+    radial-gradient(ellipse 2px 2px, #ffd200cc, transparent) 0 0 / 131px 157px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-rays canvas[data-fallback] {
+    transform-origin: top right;
+    animation: sweep-rays 4.5s ease-out both;
+  }
+  .hero-field canvas[data-fallback] {
+    animation: drift-field 14s ease-in-out alternate infinite;
+  }
+}
+@keyframes sweep-rays {
+  from { opacity: 0; transform: scale(1.4) rotate(12deg); }
+  to { opacity: 1; transform: scale(1.2) rotate(-5deg); }
+}
+@keyframes drift-field {
+  to { background-position: 70px 20px, -45px 60px, 20px -70px; }
+}
 .watermark {
   position: absolute;
   width: 96%;
