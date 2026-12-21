@@ -62,9 +62,22 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-::selection {
-  background: #ffdb74;
-  color: #191b28;
+/* Browsers reset selection when a modal opens in the top layer. */
+body,
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Keep text editing and copy/paste available in the contact form. */
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+img,
+video {
+  -webkit-user-drag: none;
 }
 main {
   overflow: clip;
@@ -303,10 +316,11 @@ footer,
   mask-image: radial-gradient(ellipse at top right, black, transparent 67%);
 }
 .hero-field canvas[data-fallback] {
+  opacity: 0.72;
   background:
-    radial-gradient(ellipse 3px 1.5px, #2c64edaa, transparent) 0 0 / 93px 137px,
-    radial-gradient(ellipse 1.5px 3px, #f84240aa, transparent) 0 0 / 157px 93px,
-    radial-gradient(ellipse 2px 2px, #ffd200cc, transparent) 0 0 / 131px 157px;
+    radial-gradient(ellipse 3px 1.5px, var(--particle-start), transparent) 0 0 / 93px 137px,
+    radial-gradient(ellipse 1.5px 3px, var(--particle-middle), transparent) 0 0 / 157px 93px,
+    radial-gradient(ellipse 2px 2px, var(--particle-end), transparent) 0 0 / 131px 157px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .intro-rays canvas[data-fallback] {

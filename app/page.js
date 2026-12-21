@@ -42,8 +42,15 @@ import {
   families,
 } from "@/lib/portfolio";
 
+// Share each theme's ink and gold tones between WebGL and the CSS fallback.
+const heroPalettes = {
+  light: ["#212437", "#B77B17", "#F6BD34"],
+  dark: ["#F6BD34", "#FFDB74", "#FFF5DE"],
+};
+
 function Hero({ showField }) {
   const { resolvedTheme } = useTheme();
+  const colors = resolvedTheme === "dark" ? heroPalettes.dark : heroPalettes.light;
   const video = useRef(null);
   const [enabled, enable] = useState(false);
   const [paused, pause] = useState(false);
@@ -75,9 +82,17 @@ function Hero({ showField }) {
   return (
     <section className="hero" id="home" aria-label="Introduction">
       {showField && (
-        <div className="hero-field" aria-hidden="true">
+        <div
+          className="hero-field"
+          aria-hidden="true"
+          style={{
+            "--particle-start": colors[0],
+            "--particle-middle": colors[1],
+            "--particle-end": colors[2],
+          }}
+        >
           <Antigravity
-            colors={["#2C64ED", "#F84240", "#FFD200"]}
+            colors={colors}
             colorMode="flow"
             count={1000}
             magnetRadius={18}
