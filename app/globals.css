@@ -62,9 +62,22 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-::selection {
-  background: #ffdb74;
-  color: #191b28;
+/* Browsers reset selection when a modal opens in the top layer. */
+body,
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Keep text editing and copy/paste available in the contact form. */
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+img,
+video {
+  -webkit-user-drag: none;
 }
 main {
   overflow: clip;
@@ -278,6 +291,52 @@ footer,
     linear-gradient(166deg, var(--haze), var(--paper) 61%);
   isolation: isolate;
   overflow: hidden;
+}
+.hero-field,
+.intro-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-field {
+  mask-image: linear-gradient(to bottom, #0003, #000 19%, #000 60%, #0006 82%, #0002);
+}
+.intro-rays {
+  mix-blend-mode: multiply;
+}
+.dark .intro-rays {
+  mix-blend-mode: screen;
+}
+/* Keep the original content usable on browsers without GPU acceleration. */
+.intro-rays canvas[data-fallback] {
+  background: conic-gradient(at 103% -5%, transparent 180deg, #96c8ff66 198deg,
+    transparent 211deg, #ffc46b75 218deg, transparent 226deg,
+    #96c8ff88 240deg, transparent 250deg, #ffc46b55 255deg, transparent 270deg);
+  mask-image: radial-gradient(ellipse at top right, black, transparent 67%);
+}
+.hero-field canvas[data-fallback] {
+  opacity: 0.72;
+  background:
+    radial-gradient(ellipse 3px 1.5px, var(--particle-start), transparent) 0 0 / 93px 137px,
+    radial-gradient(ellipse 1.5px 3px, var(--particle-middle), transparent) 0 0 / 157px 93px,
+    radial-gradient(ellipse 2px 2px, var(--particle-end), transparent) 0 0 / 131px 157px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-rays canvas[data-fallback] {
+    transform-origin: top right;
+    animation: sweep-rays 4.5s ease-out both;
+  }
+  .hero-field canvas[data-fallback] {
+    animation: drift-field 14s ease-in-out alternate infinite;
+  }
+}
+@keyframes sweep-rays {
+  from { opacity: 0; transform: scale(1.4) rotate(12deg); }
+  to { opacity: 1; transform: scale(1.2) rotate(-5deg); }
+}
+@keyframes drift-field {
+  to { background-position: 70px 20px, -45px 60px, 20px -70px; }
 }
 .watermark {
   position: absolute;

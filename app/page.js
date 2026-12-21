@@ -25,6 +25,8 @@ import { Header, StudioMotion } from "@/components/StudioMotion";
 import IdPass from "@/components/IdPass";
 import ProjectCube from "@/components/ProjectCube";
 import Magnet from "@/components/effects/Magnet";
+import { useTheme } from "next-themes";
+import Antigravity from "@/components/effects/Antigravity";
 import FocusLens from "@/components/effects/FocusLens";
 import FoldText from "@/components/effects/FoldText";
 import SplitFlapText from "@/components/effects/SplitFlapText";
@@ -40,7 +42,15 @@ import {
   families,
 } from "@/lib/portfolio";
 
-function Hero() {
+// Share each theme's ink and gold tones between WebGL and the CSS fallback.
+const heroPalettes = {
+  light: ["#212437", "#B77B17", "#F6BD34"],
+  dark: ["#F6BD34", "#FFDB74", "#FFF5DE"],
+};
+
+function Hero({ showField }) {
+  const { resolvedTheme } = useTheme();
+  const colors = resolvedTheme === "dark" ? heroPalettes.dark : heroPalettes.light;
   const video = useRef(null);
   const [enabled, enable] = useState(false);
   const [paused, pause] = useState(false);
@@ -71,6 +81,45 @@ function Hero() {
   }, [enabled, paused]);
   return (
     <section className="hero" id="home" aria-label="Introduction">
+      {showField && (
+        <div
+          className="hero-field"
+          aria-hidden="true"
+          style={{
+            "--particle-start": colors[0],
+            "--particle-middle": colors[1],
+            "--particle-end": colors[2],
+          }}
+        >
+          <Antigravity
+            colors={colors}
+            colorMode="flow"
+            count={1000}
+            magnetRadius={18}
+            ringRadius={16}
+            particleSize={1}
+            autoAnimate
+            clickRipple
+            colorSpeed={0.05}
+            particleShape="capsule"
+            particleVariance={0.3}
+            fieldMode="repel"
+            fieldStrength={10}
+            waveAmplitude={1}
+            waveCount={3}
+            waveSpeed={0.4}
+            rotationSpeed={0}
+            pulseSpeed={3}
+            depthFactor={0.25}
+            ambient={0.12}
+            lerpSpeed={0.05}
+            clickBurst={false}
+            interactive
+            intro
+            lightMode={resolvedTheme !== "dark"}
+          />
+        </div>
+      )}
       <div className="watermark" aria-hidden="true">
         <svg viewBox="0 0 1200 260">
           <text x="0" y="245" textLength="1200" lengthAdjust="spacingAndGlyphs">
@@ -717,12 +766,13 @@ function Contact() {
   );
 }
 export default function Home() {
+  const [intro, setIntro] = useState(true);
   return (
     <>
-      <StudioMotion />
+      <StudioMotion intro={intro} show={setIntro} />
       <Header />
       <main>
-        <Hero />
+        <Hero showField={!intro} />
         <div className="after-hero">
           <ScanLayer />
           <About />

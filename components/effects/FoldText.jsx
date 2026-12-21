@@ -377,7 +377,7 @@ const FoldText = ({
   return (
     <span
       ref={rootRef}
-      className={`inline-block whitespace-pre-wrap select-text leading-[0.95] tracking-[-0.04em] ${className}`.trim()}
+      className={`inline-block whitespace-pre-wrap leading-[0.95] tracking-[-0.04em] ${className}`.trim()}
       style={rootStyle}
     >
       <span className="sr-only select-none">{text}</span>
